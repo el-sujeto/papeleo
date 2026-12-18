@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Paperwork PDF
+Comment=Organize, edit and convert PDF documents locally
+Exec=paperwork-desktop
+Icon=paperwork-local
+Terminal=false
+Categories=Office;
+Keywords=PDF;Merge;Split;Watermark;

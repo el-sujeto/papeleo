@@ -1,6 +1,7 @@
 """Desktop entry point. Keep app.py's fixed-port source workflow independent."""
 import multiprocessing
 import os
+import subprocess
 import sys
 import time
 import webbrowser
@@ -9,6 +10,7 @@ from flask import abort, request
 from werkzeug.serving import make_server
 
 from app import app
+from backend.helpers import external_env
 
 
 def main():
@@ -42,7 +44,11 @@ def main():
     with make_server('127.0.0.1', 18765 if testing else 0, app) as server:
         server.timeout = 1
         if not testing:
-            webbrowser.open(f'http://127.0.0.1:{server.server_port}/')
+            url = f'http://127.0.0.1:{server.server_port}/'
+            if sys.platform.startswith('linux') and getattr(sys, 'frozen', False):
+                subprocess.Popen(['xdg-open', url], env=external_env())
+            else:
+                webbrowser.open(url)
         while running and time.monotonic() - last_seen < 1800:
             server.handle_request()
 

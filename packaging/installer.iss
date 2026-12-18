@@ -1,8 +1,12 @@
 [Setup]
 AppId=com.santiagoflores97.paperwork
 AppName=Paperwork
-AppVersion=0.2.1
-AppPublisher=el sujeto
+AppVersion=0.3.0
+AppPublisher=Santiago Flores (el sujeto)
+#ifdef VerifiedPublisher
+SignTool=publisher
+SignedUninstaller=yes
+#endif
 AppPublisherURL=https://github.com/santiagoflores97/tools
 DefaultDirName={localappdata}\Programs\Paperwork
 PrivilegesRequired=lowest

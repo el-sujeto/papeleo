@@ -5,6 +5,7 @@ on:
     paths:
       - '*.py'
       - 'packaging/**'
+      - 'docs/logo.svg'
       - 'automation/**'
       - 'pyproject.toml'
       - 'backend/**'
@@ -21,7 +22,15 @@ permissions:
 jobs:
   regression:
     uses: ./.github/workflows/test.yml
+  mode:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.select.outputs.signed }}
+    steps:
+      - id: select
+        run: echo "signed=${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.PAPERWORK_SIGN_RELEASES == 'true' }}" >> "$GITHUB_OUTPUT"
   package:
+    needs: mode
     strategy:
       fail-fast: false
       matrix:
@@ -32,8 +41,16 @@ jobs:
             target: macOS-Apple-Silicon
           - os: macos-15-intel
             target: macOS-Intel
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    # Only protected release tags opt in to isolated signing machines.
+    runs-on: ${{ needs.mode.outputs.signed == 'true' && format('paperwork-{0}', matrix.target) || matrix.os }}
+    environment: ${{ needs.mode.outputs.signed == 'true' && 'paperwork-signing' || 'build-tests' }}
+    env:
+      SIGN_RELEASE: ${{ needs.mode.outputs.signed }}
+      PAPERWORK_MAC_IDENTITY: ${{ needs.mode.outputs.signed == 'true' && vars.PAPERWORK_MAC_IDENTITY || '' }}
+      PAPERWORK_NOTARY_PROFILE: ${{ vars.PAPERWORK_NOTARY_PROFILE }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      PAPERWORK_WINDOWS_THUMBPRINT: ${{ vars.PAPERWORK_WINDOWS_THUMBPRINT }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
@@ -50,47 +67,16 @@ jobs:
         env:
           PAPERWORK_CORE_ONLY: '1'
         run: python packaging/check.py
-      - name: Archive Windows folder
-        if: runner.os == 'Windows'
-        run: python -m zipfile -c Paperwork-Windows-x64.zip dist/Paperwork
-      - name: Create and test per-user Windows installer
+      - name: Package Windows and test install and uninstall
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
-          & $compiler packaging\installer.iss
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $process = Start-Process .\Paperwork-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
-          if ($process.ExitCode) { exit $process.ExitCode }
-          $install = "$env:LOCALAPPDATA\Programs\Paperwork"
-          if (!(Test-Path "$install\Paperwork.exe")) { throw "Missing application" }
-          python packaging/check_console.py "$install\paperwork-cli.exe"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $remove = Start-Process "$install\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
-          if ($remove.ExitCode) { exit $remove.ExitCode }
+          ./packaging/windows.ps1 -Signed:($env:SIGN_RELEASE -eq 'true')
       - name: Verify and archive Mac app
         if: runner.os == 'macOS'
-        run: |
-          python packaging/check_console.py dist/Paperwork.app/Contents/MacOS/paperwork-cli
-          codesign --verify --deep --strict dist/Paperwork.app
-          ditto -c -k --keepParent dist/Paperwork.app Paperwork-${{ matrix.target }}.zip
-          mkdir build/disk
-          ditto dist/Paperwork.app build/disk/Paperwork.app
-          ln -s /Applications build/disk/Applications
-          image="Paperwork-${{ matrix.target }}.dmg"
-          hdiutil create -volname Paperwork -srcfolder build/disk -format UDZO "$image"
-          hdiutil verify "$image"
-          hdiutil attach -nobrowse -readonly -mountpoint "$PWD/build/mounted" "$image"
-          test -L build/mounted/Applications
-          codesign --verify --deep --strict build/mounted/Paperwork.app
-          # macOS occasionally holds the verified volume open after codesign exits.
-          # Retry ejection only. Never skip image or signature checks.
-          for delay in 1 2 4 8; do
-            if hdiutil detach "$PWD/build/mounted"; then exit 0; fi
-            sleep "$delay"
-          done
-          hdiutil detach "$PWD/build/mounted"
+        run: bash packaging/macos.sh "${{ needs.mode.outputs.signed == 'true' && 'signed' || 'test' }}"
       - uses: actions/upload-artifact@v6
         with:
           name: Paperwork-${{ matrix.target }}
@@ -101,11 +87,38 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+  debian:
+    runs-on: ubuntu-latest
+    container: python:3.12-slim-bookworm
+    timeout-minutes: 25
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git binutils gcc libc6-dev xz-utils
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Freeze the desktop and console together on Debian 12
+        run: |
+          python -m pip install -r requirements.txt ".[mcp]" "pyinstaller>=6.15,<7"
+          python packaging/build.py
+          python packaging/debian.py
+      - name: Test installed GUI, CLI, batch and MCP as an unprivileged user
+        run: sh packaging/check_debian.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Paperwork-Debian-amd64
+          path: dist/Paperwork-Debian-amd64.deb
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
   release:
     name: Verify archives and prepare GitHub release
-    needs: [regression, package]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    needs: [mode, regression, package, debian]
+    if: needs.mode.outputs.signed == 'true'
+    environment: paperwork-signing
+    runs-on: paperwork-release-linux
     permissions:
       contents: write
     steps:
@@ -135,14 +148,24 @@ jobs:
           test -s Paperwork-Windows-x64-Setup.exe
           test -s Paperwork-macOS-Apple-Silicon.dmg
           test -s Paperwork-macOS-Intel.dmg
-          sha256sum Paperwork-*.zip Paperwork-*.exe Paperwork-*.dmg > SHA256SUMS.txt
+          package=Paperwork-Debian-amd64.deb
+          test "v$(dpkg-deb -f "$package" Version)" = "$GITHUB_REF_NAME"
+          test "$(dpkg-deb -f "$package" Architecture)" = amd64
+          sha256sum Paperwork-*.zip Paperwork-*.exe Paperwork-*.dmg "$package" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
+      - name: Sign the Debian download and checksums with the developer key
+        env:
+          PAPERWORK_GPG_FINGERPRINT: ${{ vars.PAPERWORK_GPG_FINGERPRINT }}
+        run: |
+          bash packaging/sign-linux.sh downloads/Paperwork-Debian-amd64.deb
+          bash packaging/sign-linux.sh downloads/SHA256SUMS.txt
       - name: Create draft with checksums
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ github.ref_name }}
         run: |
           gh release create "$VERSION" --verify-tag --draft \
-            --title "Paperwork $VERSION · Windows and macOS" \
+            --title "Paperwork $VERSION · Windows, macOS and Debian" \
             --notes-file docs/release-notes.md \
-            downloads/Paperwork-*.zip downloads/Paperwork-*.exe downloads/Paperwork-*.dmg downloads/SHA256SUMS.txt
+            downloads/Paperwork-*.zip downloads/Paperwork-*.exe downloads/Paperwork-*.dmg \
+            downloads/Paperwork-*.deb downloads/SHA256SUMS.txt downloads/*.asc

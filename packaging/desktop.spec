@@ -1,9 +1,13 @@
 import os
 import sys
+import tomllib
 from PyInstaller.utils.hooks import collect_data_files, copy_metadata
 
 # A single analysis keeps the native libraries and shared workflow in one place.
 root = os.path.dirname(SPECPATH)
+with open(os.path.join(root, 'pyproject.toml'), 'rb') as metadata:
+    project = tomllib.load(metadata)['project']
+identity = os.getenv('PAPERWORK_MAC_IDENTITY') if sys.platform == 'darwin' else None
 assets = [(os.path.join(root, 'static'), 'static'),
           (os.path.join(root, 'core', 'PaperworkCore.js'), 'core')]
 for package in ('docx', 'pymupdf'):
@@ -17,12 +21,12 @@ hooks = a.scripts[:-2]
 assert [s[0] for s in a.scripts[-2:]] == ['desktop', 'console']
 icon = os.path.join(root, 'build', 'paperwork.ico') if sys.platform == 'win32' else None
 gui = EXE(pyz, hooks + [a.scripts[-2]], [], name='Paperwork', console=False,
-          exclude_binaries=True, icon=icon, upx=False)
+          exclude_binaries=True, icon=icon, codesign_identity=identity, upx=False)
 cli = EXE(pyz, hooks + [a.scripts[-1]], [], name='paperwork-cli', console=True,
-          exclude_binaries=True, icon=icon, upx=False)
+          exclude_binaries=True, icon=icon, codesign_identity=identity, upx=False)
 dist = COLLECT(gui, cli, a.binaries, a.datas, name='Paperwork', upx=False)
 if sys.platform == 'darwin':
     app = BUNDLE(dist, name='Paperwork.app', icon=os.path.join(root, 'build', 'paperwork.icns'),
-                 bundle_identifier='com.santiagoflores97.paperwork', version='0.2.1',
+                 bundle_identifier='com.santiagoflores97.paperwork', version=project['version'],
                  info_plist={'CFBundleExecutable': 'Paperwork', 'LSBackgroundOnly': False,
-                             'NSHumanReadableCopyright': 'Made by el sujeto'})
+                             'NSHumanReadableCopyright': project['authors'][0]['name']})

@@ -17,6 +17,12 @@ async def check(exe, folder):
     with pdf.open() as doc:
         doc.new_page()
         doc.save(folder / "input.pdf")
+    jobs = [{"tool": "rotate", "inputs": ["input.pdf"], "output": "first.pdf"},
+            {"tool": "rotate", "inputs": ["first.pdf"], "output": "second.pdf"}]
+    (folder / "jobs.json").write_text(json.dumps(jobs))
+    subprocess.run([exe, "batch", "jobs.json"], cwd=folder, check=True, timeout=60)
+    with pdf.open(folder / "second.pdf") as doc:
+        assert doc[0].rotation == 180
     params = StdioServerParameters(command=str(exe), args=["mcp", "--root", str(folder)])
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         await client.initialize()
@@ -29,4 +35,4 @@ async def check(exe, folder):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        asyncio.run(asyncio.wait_for(check(Path(sys.argv[1]).resolve(), Path(tmp)), timeout=120))
+        asyncio.run(asyncio.wait_for(check(Path(sys.argv[1]).absolute(), Path(tmp)), timeout=120))

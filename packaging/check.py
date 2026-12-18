@@ -19,7 +19,8 @@ def check(path, expected, method='GET', local=True):
 
 exe = {'win32':'Paperwork/Paperwork.exe',
        'darwin':'Paperwork.app/Contents/MacOS/Paperwork'}.get(sys.platform,'Paperwork/Paperwork')
-process = subprocess.Popen([str(Path('dist', exe).resolve()), '--test-server'])
+launcher = sys.argv[1] if len(sys.argv) > 1 else str(Path('dist', exe).resolve())
+process = subprocess.Popen([launcher, '--test-server'])
 try:
     for attempt in range(90):
         assert process.poll() is None, process.returncode
