@@ -1,0 +1,44 @@
+name: CLI, batch and MCP
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['automation/**', 'backend/**', 'core/**', 'pyproject.toml', 'requirements-engine.txt', '.github/workflows/automation.yml']
+  push:
+    branches: [main, 'desktop/**', 'automation/**']
+    paths: ['automation/**', 'backend/**', 'core/**', 'pyproject.toml', 'requirements-engine.txt', '.github/workflows/automation.yml']
+permissions:
+  contents: read
+jobs:
+  automation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-engine.txt
+            automation/requirements.txt
+            pyproject.toml
+      - run: python -m pip wheel --no-deps --wheel-dir wheels .
+      - name: Install the built wheel with the optional MCP server
+        shell: bash
+        run: |
+          wheel=$(echo wheels/*.whl)
+          python -m pip install "${wheel}[mcp]"
+      - run: python -m unittest discover -s automation/tests -v
+      - uses: actions/upload-artifact@v6
+        if: runner.os == 'Linux'
+        with:
+          name: Paperwork-automation
+          path: wheels/*.whl
+          retention-days: 7
+          if-no-files-found: error

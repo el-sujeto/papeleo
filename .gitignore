@@ -10,3 +10,5 @@ apps/ios/*.xcresult/
 apps/ios/Screenshots/
 
 apps/web/node_modules/
+
+*.egg-info/

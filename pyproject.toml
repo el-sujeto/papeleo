@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paperwork-local"
+version = "0.1.0"
+description = "Local PDF commands, batch jobs and optional stdio MCP server"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.30,<2"]
+
+[project.scripts]
+paperwork = "paperwork.cli:main"
+
+# Install the existing engine and planner under a private namespace in the wheel.
+[tool.setuptools]
+packages = ["paperwork", "paperwork.backend", "paperwork.core"]
+package-dir = { "paperwork" = "automation/paperwork", "paperwork.backend" = "backend", "paperwork.core" = "core" }
+
+[tool.setuptools.package-data]
+"paperwork.core" = ["PaperworkCore.js"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements-engine.txt", "automation/requirements.txt"]}

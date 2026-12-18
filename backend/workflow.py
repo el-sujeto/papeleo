@@ -16,7 +16,8 @@ def _runtime():
     return runtime
 
 
-TOOLS = frozenset(json.loads(_runtime().eval("JSON.stringify(Object.keys(PaperworkCore.tools))")))
+RULES = json.loads(_runtime().eval("JSON.stringify(PaperworkCore.tools)"))
+TOOLS = frozenset(RULES)
 
 
 def plan(request):
