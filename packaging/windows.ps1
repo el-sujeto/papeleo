@@ -9,6 +9,12 @@ function Assert-Publisher($path) {
         throw "Unexpected publisher or missing timestamp on $path"
     }
 }
+$publisher = python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['authors'][0]['name'])"
+foreach ($exe in @('Paperwork.exe', 'paperwork-cli.exe')) {
+    if ((Get-Item "dist\Paperwork\$exe").VersionInfo.CompanyName -ne $publisher) {
+        throw "Missing developer name on $exe"
+    }
+}
 if ($Signed) {
     if ($thumbprint -notmatch '^[a-fA-F0-9]{40}$') { throw 'Set PAPERWORK_WINDOWS_THUMBPRINT to your certificate thumbprint' }
     $stamp = 'http://timestamp.digicert.com'

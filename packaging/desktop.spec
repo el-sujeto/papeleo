@@ -20,9 +20,23 @@ pyz = PYZ(a.pure)
 hooks = a.scripts[:-2]
 assert [s[0] for s in a.scripts[-2:]] == ['desktop', 'console']
 icon = os.path.join(root, 'build', 'paperwork.ico') if sys.platform == 'win32' else None
-gui = EXE(pyz, hooks + [a.scripts[-2]], [], name='Paperwork', console=False,
+def windows_version(name):
+    if sys.platform != 'win32':
+        return None
+    from PyInstaller.utils.win32 import versioninfo as v
+    version = project['version']
+    parts = tuple(map(int, version.split('.'))) + (0,)
+    fields = {'CompanyName': project['authors'][0]['name'], 'FileDescription': name,
+              'FileVersion': version, 'ProductName': 'Paperwork', 'ProductVersion': version,
+              'OriginalFilename': name + '.exe'}
+    strings = v.StringTable('040904B0', [v.StringStruct(k, value) for k, value in fields.items()])
+    return v.VSVersionInfo(v.FixedFileInfo(filevers=parts, prodvers=parts),
+                           [v.StringFileInfo([strings]), v.VarFileInfo([v.VarStruct('Translation', [1033, 1200])])])
+
+
+gui = EXE(pyz, hooks + [a.scripts[-2]], [], name='Paperwork', console=False, version=windows_version('Paperwork'),
           exclude_binaries=True, icon=icon, codesign_identity=identity, upx=False)
-cli = EXE(pyz, hooks + [a.scripts[-1]], [], name='paperwork-cli', console=True,
+cli = EXE(pyz, hooks + [a.scripts[-1]], [], name='paperwork-cli', console=True, version=windows_version('paperwork-cli'),
           exclude_binaries=True, icon=icon, codesign_identity=identity, upx=False)
 dist = COLLECT(gui, cli, a.binaries, a.datas, name='Paperwork', upx=False)
 if sys.platform == 'darwin':

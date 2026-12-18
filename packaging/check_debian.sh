@@ -8,6 +8,7 @@ apt-get update -qq
 apt-get install -y --no-install-recommends ./dist/Paperwork-Debian-amd64.deb desktop-file-utils
 desktop-file-validate /usr/share/applications/paperwork-local.desktop
 test "$(dpkg-query -W -f='${Version}' paperwork-local)" = "$(dpkg-deb -f dist/Paperwork-Debian-amd64.deb Version)"
+test "$(dpkg-query -W -f='${Maintainer}' paperwork-local)" = "$(dpkg-deb -f dist/Paperwork-Debian-amd64.deb Maintainer)"
 useradd -m tester
 runuser -u tester -- paperwork-cli list
 runuser -u tester -- env PAPERWORK_CORE_ONLY=1 python packaging/check.py /usr/bin/paperwork-desktop
