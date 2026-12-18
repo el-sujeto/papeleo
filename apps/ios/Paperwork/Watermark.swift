@@ -98,7 +98,7 @@ struct WatermarkControls: View {
         Section {
             Group {
                 if let error { Text(error).font(.footnote) }
-                else if let preview { Image(uiImage: preview).resizable().scaledToFit().shadow(radius: 2) }
+                else if let preview { Image(uiImage: preview).resizable().scaledToFit().shadow(radius: 2).accessibilityLabel("Watermark preview") }
                 else { ProgressView() }
             }
             .frame(maxWidth: .infinity).frame(height: 200)

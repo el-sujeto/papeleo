@@ -25,6 +25,26 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.buttons["Save PDF"].waitForExistence(timeout: 8))
     }
 
+    @MainActor
+    func testWatermarkControls() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Organize PDF"].waitForExistence(timeout: 20))
+        let tool = app.buttons["Watermark PDF"]
+        for _ in 0..<4 {
+            if tool.exists && tool.isHittable { break }
+            app.swipeUp()
+        }
+        tool.tap()
+        let sample = app.buttons["Try sample PDF"]
+        XCTAssertTrue(sample.waitForExistence(timeout: 10))
+        sample.tap()
+        XCTAssertTrue(app.images["Watermark preview"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Save PDF"].isEnabled)
+        capture("Watermark")
+    }
+
     func capture(_ name: String) {
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = name

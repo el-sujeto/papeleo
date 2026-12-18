@@ -36,6 +36,8 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: '1'
       - name: Build for device and test in Simulator
         run: ./check.sh
+      - name: Verify the unsigned Release archive and bundled core
+        run: ./archive.sh preflight
       - name: Collect simulator screenshots
         if: always()
         run: |
