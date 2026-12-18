@@ -9,9 +9,9 @@ on:
         default: iPhone
   push:
     branches: [main, 'ios/**']
-    paths: ['apps/ios/**', '.github/workflows/ios.yml']
+    paths: ['apps/ios/**', 'core/**', '.github/workflows/ios.yml']
   pull_request:
-    paths: ['apps/ios/**', '.github/workflows/ios.yml']
+    paths: ['apps/ios/**', 'core/**', '.github/workflows/ios.yml']
 permissions:
   contents: read
 concurrency:

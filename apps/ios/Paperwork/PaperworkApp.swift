@@ -2,6 +2,21 @@ import SwiftUI
 import PDFKit
 
 extension Tool {
+    var title: String {
+        switch self {
+        case .organize: "Organize PDF"
+        case .merge: "Merge PDFs"
+        case .split: "Split PDF"
+        case .rotate: "Rotate PDF"
+        case .images: "Images to PDF"
+        case .png: "PDF to PNG"
+        case .jpeg: "PDF to JPEG"
+        case .text: "Extract text"
+        case .ocr: "Recognize text"
+        case .compress: "Compress scans"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .organize: "square.grid.2x2"
@@ -74,7 +89,7 @@ struct Toolbox: View {
 
     private var filteredTools: [Tool] {
         Tool.allCases.filter {
-            search.isEmpty || $0.rawValue.localizedCaseInsensitiveContains(search)
+            search.isEmpty || $0.title.localizedCaseInsensitiveContains(search)
                 || $0.detail.localizedCaseInsensitiveContains(search)
                 || ($0 == .ocr && "ocr".localizedCaseInsensitiveContains(search))
         }
@@ -106,7 +121,7 @@ struct Toolbox: View {
                                         .foregroundStyle(tool.tint)
                                         .frame(width: 46, height: 46)
                                         .background(tool.tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 13))
-                                    Text(tool.rawValue).font(.headline)
+                                    Text(tool.title).font(.headline)
                                     Text(tool.detail).font(.subheadline).foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                     Spacer(minLength: 0)
@@ -116,7 +131,7 @@ struct Toolbox: View {
                                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityIdentifier(tool.rawValue)
+                            .accessibilityIdentifier(tool.title)
                         }
                     }
                 }

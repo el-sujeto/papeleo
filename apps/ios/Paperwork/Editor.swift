@@ -109,7 +109,7 @@ struct Editor: View {
                 }
             }
         }
-        .navigationTitle(tool.rawValue)
+        .navigationTitle(tool.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { if !pages.isEmpty { EditButton() } }
         .safeAreaInset(edge: .bottom) {

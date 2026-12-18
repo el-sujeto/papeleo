@@ -14,7 +14,10 @@ targets:
   Paperwork:
     type: application
     platform: iOS
-    sources: [Paperwork]
+    sources:
+      - Paperwork
+      - path: ../../core/PaperworkCore.js
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.santiagoflores97.paperwork.ios
@@ -26,7 +29,10 @@ targets:
   PaperworkTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - Tests
+      - path: ../../core/cases.json
+        buildPhase: resources
     dependencies:
       - target: Paperwork
     settings:

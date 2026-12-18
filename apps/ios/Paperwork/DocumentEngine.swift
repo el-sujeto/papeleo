@@ -4,22 +4,6 @@ import UIKit
 import Vision
 import ImageIO
 
-enum Tool: String, CaseIterable, Identifiable {
-    case organize = "Organize PDF"
-    case merge = "Merge PDFs"
-    case split = "Split PDF"
-    case rotate = "Rotate PDF"
-    case images = "Images to PDF"
-    case png = "PDF to PNG"
-    case jpeg = "PDF to JPEG"
-    case text = "Extract text"
-    case ocr = "Recognize text"
-    case compress = "Compress scans"
-
-    var id: String { rawValue }
-    var raster: Bool { self == .png || self == .jpeg }
-}
-
 struct DocumentIssue: LocalizedError {
     let message: String
     init(_ message: String) { self.message = message }
@@ -121,21 +105,39 @@ enum DocumentEngine {
         return try pages(Source(name: "Atlas.pdf", bytes: data))
     }
 
-    // Reopen sources once per operation. Rotating or removing a page never edits an input.
     static func document(_ items: [PageItem]) throws -> PDFDocument {
-        guard !items.isEmpty else { throw DocumentIssue("Choose at least one page.") }
-        var cache: [UUID: PDFDocument] = [:]
-        let result = PDFDocument()
+        try prepare(items, tool: .organize, dpi: 150).document
+    }
+
+    private static func prepare(_ items: [PageItem], tool: Tool, dpi: Int) throws
+        -> (document: PDFDocument, plan: Workflow) {
+        var ids: [UUID: Int] = [:]
+        var sources: [PDFDocument] = []
+        var selection: [[String: Int]] = []
         for item in items {
             try Task.checkCancellation()
-            if cache[item.source.id] == nil { cache[item.source.id] = try load(item.source) }
-            guard let page = cache[item.source.id]?.page(at: item.index)?.copy() as? PDFPage else {
-                throw DocumentIssue("Couldn’t copy \(item.label).")
+            if ids[item.source.id] == nil {
+                ids[item.source.id] = sources.count
+                sources.append(try load(item.source))
             }
-            page.rotation = (page.rotation + item.turns * 90) % 360
+            guard let source = ids[item.source.id] else { throw DocumentIssue("Missing input.") }
+            selection.append(["source": source, "index": item.index, "turns": item.turns])
+        }
+        let info: [[String: Any]] = sources.map { pdf in
+            ["count": pdf.pageCount, "rotations": (0..<pdf.pageCount).map { pdf.page(at: $0)?.rotation ?? 0 }]
+        }
+        let plan = try Workflow.plan(["tool": tool.rawValue, "sources": info, "selection": selection, "dpi": dpi])
+        let result = PDFDocument()
+        for step in plan.pages {
+            try Task.checkCancellation()
+            guard sources.indices.contains(step.source),
+                  let page = sources[step.source].page(at: step.index)?.copy() as? PDFPage else {
+                throw DocumentIssue("Couldn’t copy the selected page.")
+            }
+            page.rotation = step.rotation
             result.insert(page, at: result.pageCount)
         }
-        return result
+        return (result, plan)
     }
 
     static func render(_ page: PDFPage, dpi: Int) throws -> UIImage {
@@ -161,8 +163,8 @@ enum DocumentEngine {
         }
     }
 
-    private static func recognize(_ page: PDFPage) throws -> String {
-        guard let cg = try render(page, dpi: 200).cgImage else {
+    private static func recognize(_ page: PDFPage, dpi: Int) throws -> String {
+        guard let cg = try render(page, dpi: dpi).cgImage else {
             throw DocumentIssue("Couldn’t prepare this page for text recognition.")
         }
         let request = VNRecognizeTextRequest()
@@ -184,49 +186,49 @@ enum DocumentEngine {
             files.append(url)
         }
         do {
-            let pdf = try document(items)
-            switch tool {
-            case .merge, .organize, .rotate, .images:
-                try write(pdf.dataRepresentation(), "Paperwork.pdf")
-            case .split, .png, .jpeg, .text, .ocr, .compress:
+            let (pdf, plan) = try prepare(items, tool: tool, dpi: dpi)
+            switch plan.action {
+            case .compose:
+                try write(pdf.dataRepresentation(), plan.filename)
+            case .split, .raster, .text, .ocr, .compress:
                 var lines: [String] = []
                 let compact = PDFDocument()
                 for index in 0..<pdf.pageCount {
                     try Task.checkCancellation()
                     try autoreleasepool {
                         guard let page = pdf.page(at: index) else { throw DocumentIssue("Missing page.") }
-                        let name = String(format: "Page-%04d", index + 1)
-                        if tool == .split {
-                            try write(page.dataRepresentation, name + ".pdf")
-                        } else if tool == .text || tool == .ocr {
-                            lines.append(try tool == .text ? (page.string ?? "") : recognize(page))
-                        } else if tool == .compress {
-                            let image = try render(page, dpi: 120)
-                            guard let bytes = image.jpegData(compressionQuality: 0.74),
-                                  let jpeg = UIImage(data: bytes, scale: 120.0 / 72),
+                        let name = plan.pages[index].name
+                        if plan.action == .split {
+                            try write(page.dataRepresentation, name)
+                        } else if plan.action == .text || plan.action == .ocr {
+                            lines.append(try plan.action == .text ? (page.string ?? "") : recognize(page, dpi: plan.dpi))
+                        } else if plan.action == .compress {
+                            let image = try render(page, dpi: plan.dpi)
+                            guard let bytes = image.jpegData(compressionQuality: plan.quality),
+                                  let jpeg = UIImage(data: bytes, scale: CGFloat(plan.dpi) / 72),
                                   let scanned = PDFPage(image: jpeg) else {
                                 throw DocumentIssue("Couldn’t compress this scan.")
                             }
                             compact.insert(scanned, at: compact.pageCount)
                         } else {
-                            let image = try render(page, dpi: dpi)
-                            if tool == .png { try write(image.pngData(), name + ".png") }
-                            else { try write(image.jpegData(compressionQuality: 0.95), name + ".jpg") }
+                            let image = try render(page, dpi: plan.dpi)
+                            if plan.format == "png" { try write(image.pngData(), name) }
+                            else { try write(image.jpegData(compressionQuality: plan.quality), name) }
                         }
                     }
                 }
-                if tool == .compress {
+                if plan.action == .compress {
                     guard let data = compact.dataRepresentation(), let original = pdf.dataRepresentation(),
                           data.count < original.count else {
                         throw DocumentIssue("Compression wouldn’t make this document smaller. Keep the original.")
                     }
-                    try write(data, "Compressed.pdf")
+                    try write(data, plan.filename)
                 } else if !lines.isEmpty {
                     let text = lines.joined(separator: "\n\n")
                     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                        throw DocumentIssue(tool == .text ? "No selectable text. Try Recognize text for scans." : "No text recognized.")
+                        throw DocumentIssue(plan.action == .text ? "No selectable text. Try Recognize text for scans." : "No text recognized.")
                     }
-                    try write(Data(text.utf8), "Paperwork.txt")
+                    try write(Data(text.utf8), plan.filename)
                 }
             }
             try Task.checkCancellation()

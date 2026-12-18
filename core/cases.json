@@ -1,0 +1,19 @@
+[
+  {"name":"range preserves order and copies", "input":{"tool":"order","sources":[{"count":3}],"range":"3, 1-2,1"}, "order":[2,0,1,0]},
+  {"name":"noncontiguous multi-file edit","input":{"tool":"merge","sources":[{"count":2,"rotations":[0,270]},{"count":1}],"selection":[{"source":1,"index":0},{"source":0,"index":1,"turns":2}]},"order":[0,1],"angles":[0,90],"sources":[1,0]},
+  {"name":"rotate already rotated pages","input":{"tool":"rotate","sources":[{"count":2,"rotations":[270,90]}],"rotation":90},"angles":[0,180]},
+  {"name":"single image","input":{"tool":"jpg","sources":[{"count":1}],"dpi":144},"format":"jpg","dpi":144,"archive":false},
+  {"name":"multiple images","input":{"tool":"png","sources":[{"count":2}]},"format":"png","dpi":150,"archive":true},
+  {"name":"scan to text","input":{"tool":"ocr","sources":[{"count":1}]},"format":"txt","dpi":200},
+  {"name":"searchable document","input":{"tool":"ocr","sources":[{"count":1}],"searchablePDF":true},"format":"pdf","dpi":300},
+  {"name":"split one document","input":{"tool":"split","sources":[{"count":1}]},"archive":true},
+  {"name":"too few inputs","input":{"tool":"merge","sources":[{"count":2}]},"invalid":true},
+  {"name":"selection cannot reference deleted file","input":{"tool":"order","sources":[{"count":1}],"selection":[{"source":1,"index":0}]},"invalid":true},
+  {"name":"empty selection","input":{"tool":"order","sources":[{"count":2}],"selection":[]},"invalid":true},
+  {"name":"negative page","input":{"tool":"order","sources":[{"count":2}],"range":"-1"},"invalid":true},
+  {"name":"reversed range","input":{"tool":"order","sources":[{"count":2}],"range":"2-1"},"invalid":true},
+  {"name":"large expansion","input":{"tool":"order","sources":[{"count":999999}],"range":"1-999999"},"invalid":true},
+  {"name":"invalid DPI","input":{"tool":"png","sources":[{"count":1}],"dpi":601},"invalid":true},
+  {"name":"invalid rotation","input":{"tool":"rotate","sources":[{"count":1}],"rotation":45},"invalid":true},
+  {"name":"unknown operation","input":{"tool":"constructor","sources":[{"count":1}]},"invalid":true}
+]
