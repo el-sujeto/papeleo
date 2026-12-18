@@ -6,7 +6,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case organize = "order"
     case merge, split, rotate, images, png
     case jpeg = "jpg"
-    case text, ocr, compress
+    case text, ocr, compress, watermark
 
     var id: String { rawValue }
     var raster: Bool { self == .png || self == .jpeg }
@@ -14,7 +14,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
 struct Workflow: Decodable {
     enum Action: String, Decodable {
-        case compose, split, raster, text, ocr, compress
+        case compose, split, raster, text, ocr, compress, stamp
     }
 
     struct Page: Decodable {
@@ -22,8 +22,11 @@ struct Workflow: Decodable {
         let index: Int
         let rotation: Int
         let name: String
+        let placement: Placement?
     }
 
+    struct Placement: Decodable { let x, y, size: CGFloat }
+    let watermark: WatermarkStyle?
     let version: Int
     let pages: [Page]
     let action: Action

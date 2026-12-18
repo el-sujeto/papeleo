@@ -54,6 +54,7 @@ struct Editor: View {
     @State private var thumbnails = Thumbnails()
     @State private var importing = false
     @State private var photos: [PhotosPickerItem] = []
+    @State private var watermark = WatermarkStyle.initial.map { Watermark(style: $0) }
     @State private var dpi = 150
     @State private var busy = false
     @State private var failure: String?
@@ -62,7 +63,7 @@ struct Editor: View {
     @State private var shared: Export?
 
     private var canSave: Bool {
-        !pages.isEmpty && (tool != .merge || Set(pages.map { $0.source.id }).count > 1)
+        !pages.isEmpty && (tool != .watermark || watermark?.text.isEmpty == false) && (tool != .merge || Set(pages.map { $0.source.id }).count > 1)
     }
 
     var body: some View {
@@ -84,6 +85,9 @@ struct Editor: View {
                 Text(tool == .compress ? "Creates a 120 DPI image copy. Selectable text, links and form fields will be lost." : tool.detail)
             }
             if !pages.isEmpty {
+                if tool == .watermark, let mark = Binding($watermark) {
+                    WatermarkControls(mark: mark, pages: pages)
+                }
                 if tool.raster {
                     Picker("Resolution", selection: $dpi) {
                         ForEach([96, 150, 300], id: \.self) { Text("\($0) DPI").tag($0) }
@@ -105,7 +109,7 @@ struct Editor: View {
                 } header: {
                     Text("Pages (\(pages.count))")
                 } footer: {
-                    Text(canSave ? "Tap to preview. Use Edit to reorder or delete. Save to Files in the share sheet to keep a copy." : "Add a second PDF to merge.")
+                    Text(tool == .watermark ? "Tap a page to see the original." : canSave ? "Tap to preview. Use Edit to reorder or delete. Save to Files in the share sheet to keep a copy." : "Add a second PDF to merge.")
                 }
             }
         }
@@ -180,13 +184,13 @@ struct Editor: View {
     }
 
     private func save() {
-        let selection = pages, resolution = dpi, mode = tool
+        let selection = pages, resolution = dpi, mode = tool, mark = watermark
         busy = true
         Task { @MainActor in
             defer { busy = false }
             do {
                 let result = try await Task.detached(priority: .userInitiated) {
-                    try DocumentEngine.export(selection, tool: mode, dpi: resolution)
+                    try DocumentEngine.export(selection, tool: mode, dpi: resolution, mark: mark)
                 }.value
                 shared = result
                 output = result

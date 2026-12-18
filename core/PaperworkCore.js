@@ -51,6 +51,38 @@ var PaperworkCore = (() => {
     return ((angle % 360) + 360) % 360;
   }
 
+  // Geometry uses the visible, rotated crop box in points, with the origin
+  // at top left. Positive angles rise from left to right.
+  const defaults = Object.freeze({
+    color: "#354052", opacity: 30, angle: 30, size: 48, position: "center"
+  });
+  function watermark(options = {}) {
+    check(options && typeof options === "object" && !Array.isArray(options) &&
+      Object.keys(options).every(k => Object.hasOwnProperty.call(defaults, k)), "Invalid watermark settings.");
+    const style = { ...defaults, ...options };
+    check(typeof style.color === "string" && /^#[0-9a-f]{6}$/i.test(style.color), "Choose a hex color.");
+    for (const [key, min, max] of [["opacity", 1, 100], ["size", 8, 144], ["angle", -180, 180]]) {
+      check(Number.isInteger(style[key]) && style[key] >= min && style[key] <= max,
+        "Choose " + key + " from " + min + " to " + max + ".");
+    }
+    check(["top", "bottom", "left", "right", "center"].includes(style.position), "Invalid watermark position.");
+    return style;
+  }
+
+  function place(style, width, height, emWidth) {
+    check([width, height, emWidth].every(v => Number.isFinite(v) && v > 0), "Cannot measure watermark.");
+    const theta = style.angle * Math.PI / 180;
+    const c = Math.abs(Math.cos(theta)), s = Math.abs(Math.sin(theta));
+    const boxW = c * emWidth + s * 1.2, boxH = s * emWidth + c * 1.2;
+    const size = Math.min(style.size, width * .90 / boxW, height * .90 / boxH);
+    const dx = (width * .90 - size * boxW) / 2, dy = (height * .90 - size * boxH) / 2;
+    const pos = style.position;
+    return {
+      size, x: width / 2 + (pos === "left" ? -dx : pos === "right" ? dx : 0),
+      y: height / 2 + (pos === "top" ? -dy : pos === "bottom" ? dy : 0)
+    };
+  }
+
   function plan(request) {
     const { tool, sources, range, selection, rotation = 0, dpi = 150, searchablePDF = false } = request;
     check(typeof tool === "string" && Object.prototype.hasOwnProperty.call(tools, tool), "Unknown tool.");
@@ -79,6 +111,7 @@ var PaperworkCore = (() => {
     if (rule.action === "raster") {
       check(Number.isInteger(resolution) && resolution >= 1 && resolution <= 600, "Choose a resolution from 1 to 600 DPI.");
     }
+    const mark = tool === "watermark" ? watermark(request.watermark) : undefined;
     const used = new Set();
     const pages = selected.map(({ source, index, turns = 0 }, position) => {
       check(validIndex(source, sources.length) && validIndex(index, sources[source].count), "Page outside document.");
@@ -88,10 +121,13 @@ var PaperworkCore = (() => {
       const base = angles === undefined ? 0 : angles[index];
       const angle = degrees(degrees(base) + degrees(rotation) + (turns % 4) * 90);
       const name = "page-" + String(position + 1).padStart(4, "0") + "." + format;
-      return { source, index, rotation: angle, name };
+      const page = { source, index, rotation: angle, name };
+      if (mark && request.metrics) page.placement = place(mark, ...request.metrics[position]);
+      return page;
     });
     check(used.size >= (rule.minimum || 1), "Choose at least two PDFs to merge.");
     return {
+      ...(mark ? { watermark: mark } : {}),
       version: 1, action: rule.action, format, pages,
       dpi: resolution, quality: rule.action === "compress" ? 0.75 : 0.95,
       archive: !!rule.perPage && (pages.length > 1 || tool === "split"),
@@ -104,6 +140,6 @@ var PaperworkCore = (() => {
     try { return JSON.stringify({ result: plan(JSON.parse(input)) }); }
     catch (error) { return JSON.stringify({ error: error.message }); }
   }
-  return Object.freeze({ plan, planJSON, parseRange, tools });
+  return Object.freeze({ plan, planJSON, parseRange, tools, watermark, place });
 })();
 if (typeof module !== "undefined") module.exports = PaperworkCore;

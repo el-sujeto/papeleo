@@ -18,6 +18,25 @@ final class DocumentTests: XCTestCase {
         XCTAssertEqual(try DocumentEngine.load(last.source).page(at: 2)?.rotation, 0)
     }
 
+    func testWatermarkPreviewAndExport() throws {
+        var items = try DocumentEngine.sample()
+        items[0].rotate()
+        var style = try XCTUnwrap(WatermarkStyle.initial)
+        XCTAssertEqual(style.opacity, 30)
+        style.position = "bottom"
+        style.angle = -15
+        let mark = Watermark(label: "Approved", style: style)
+        let data = try DocumentEngine.stamped([items[0]], mark: mark)
+        let preview = try XCTUnwrap(PDFDocument(data: data)?.page(at: 0))
+        let output = try DocumentEngine.export(items, tool: .watermark, mark: mark)
+        defer { output.discard() }
+        let doc = try XCTUnwrap(PDFDocument(url: output.files[0]))
+        XCTAssertEqual(doc.pageCount, 3)
+        XCTAssertEqual(preview.bounds(for: .cropBox).width, 520)
+        XCTAssertEqual(doc.page(at: 0)?.bounds(for: .cropBox), preview.bounds(for: .cropBox))
+        XCTAssertTrue(doc.page(at: 1)?.string?.contains("Approved") == true)
+    }
+
     func testSplitAndCleanUp() throws {
         let output = try DocumentEngine.export(DocumentEngine.sample(), tool: .split)
         defer { output.discard() }

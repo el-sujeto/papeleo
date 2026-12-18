@@ -15,5 +15,9 @@
   {"name":"large expansion","input":{"tool":"order","sources":[{"count":999999}],"range":"1-999999"},"invalid":true},
   {"name":"invalid DPI","input":{"tool":"png","sources":[{"count":1}],"dpi":601},"invalid":true},
   {"name":"invalid rotation","input":{"tool":"rotate","sources":[{"count":1}],"rotation":45},"invalid":true},
-  {"name":"unknown operation","input":{"tool":"constructor","sources":[{"count":1}]},"invalid":true}
+  {"name":"unknown operation","input":{"tool":"constructor","sources":[{"count":1}]},"invalid":true},
+  {"name":"watermark geometry","input":{"tool":"watermark","sources":[{"count":1}],"metrics":[[600,800,4]]},"format":"pdf"},
+  {"name":"malformed color","input":{"tool":"watermark","sources":[{"count":1}],"watermark":{"color":"red"}},"invalid":true},
+  {"name":"invisible mark","input":{"tool":"watermark","sources":[{"count":1}],"watermark":{"opacity":0}},"invalid":true},
+  {"name":"invalid angle","input":{"tool":"watermark","sources":[{"count":1}],"watermark":{"angle":181}},"invalid":true}
 ]

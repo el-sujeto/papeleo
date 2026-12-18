@@ -13,6 +13,7 @@ extension Tool {
         case .jpeg: "PDF to JPEG"
         case .text: "Extract text"
         case .ocr: "Recognize text"
+        case .watermark: "Watermark PDF"
         case .compress: "Compress scans"
         }
     }
@@ -28,6 +29,7 @@ extension Tool {
         case .jpeg: "photo.stack"
         case .text: "text.alignleft"
         case .ocr: "text.viewfinder"
+        case .watermark: "seal"
         case .compress: "arrow.down.right.and.arrow.up.left"
         }
     }
@@ -35,7 +37,7 @@ extension Tool {
     var tint: Color {
         switch self {
         case .organize, .images, .compress: .orange
-        case .merge, .jpeg: .purple
+        case .merge, .jpeg, .watermark: .purple
         case .split, .text, .ocr: .teal
         case .rotate, .png: .blue
         }
@@ -52,6 +54,7 @@ extension Tool {
         case .jpeg: "Export smaller image files."
         case .text: "Save selectable text to a text file."
         case .ocr: "Read a scan, then save the text."
+        case .watermark: "Preview a custom text stamp."
         case .compress: "Reduce the size of scanned pages."
         }
     }
@@ -84,6 +87,7 @@ struct PaperworkApp: App {
 
 struct Toolbox: View {
     @State private var search = ""
+    @State private var joke = false
     @State private var privacy = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -133,6 +137,12 @@ struct Toolbox: View {
                             .buttonStyle(.plain)
                             .accessibilityIdentifier(tool.title)
                         }
+                    }
+                    Button("Made by el sujeto") { joke.toggle() }
+                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                    if joke {
+                        Text("¿No ordenaste tu papeleo anoche?").italic().font(.footnote)
+                            .frame(maxWidth: .infinity)
                     }
                 }
                 .padding()

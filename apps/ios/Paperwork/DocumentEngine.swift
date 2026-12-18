@@ -109,7 +109,7 @@ enum DocumentEngine {
         try prepare(items, tool: .organize, dpi: 150).document
     }
 
-    private static func prepare(_ items: [PageItem], tool: Tool, dpi: Int) throws
+    private static func prepare(_ items: [PageItem], tool: Tool, dpi: Int, mark: Watermark? = nil) throws
         -> (document: PDFDocument, plan: Workflow) {
         var ids: [UUID: Int] = [:]
         var sources: [PDFDocument] = []
@@ -126,7 +126,19 @@ enum DocumentEngine {
         let info: [[String: Any]] = sources.map { pdf in
             ["count": pdf.pageCount, "rotations": (0..<pdf.pageCount).map { pdf.page(at: $0)?.rotation ?? 0 }]
         }
-        let plan = try Workflow.plan(["tool": tool.rawValue, "sources": info, "selection": selection, "dpi": dpi])
+        var request: [String: Any] = ["tool": tool.rawValue, "sources": info, "selection": selection, "dpi": dpi]
+        if tool == .watermark {
+            guard let mark, !mark.text.isEmpty else { throw DocumentIssue("Enter watermark text.") }
+            request["watermark"] = mark.settings
+            request["metrics"] = try items.map { item -> [CGFloat] in
+                guard let id = ids[item.source.id], let page = sources[id].page(at: item.index) else {
+                    throw DocumentIssue("Missing page.")
+                }
+                let size = Watermark.pageSize(page, turns: item.turns)
+                return [size.width, size.height, mark.emWidth]
+            }
+        }
+        let plan = try Workflow.plan(request)
         let result = PDFDocument()
         for step in plan.pages {
             try Task.checkCancellation()
@@ -174,7 +186,12 @@ enum DocumentEngine {
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
     }
 
-    static func export(_ items: [PageItem], tool: Tool, dpi: Int = 150) throws -> Export {
+    static func stamped(_ items: [PageItem], mark: Watermark) throws -> Data {
+        let (pdf, plan) = try prepare(items, tool: .watermark, dpi: 150, mark: mark)
+        return try mark.draw(pdf, plan: plan)
+    }
+
+    static func export(_ items: [PageItem], tool: Tool, dpi: Int = 150, mark: Watermark? = nil) throws -> Export {
         let manager = FileManager.default
         let folder = directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try manager.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -186,8 +203,11 @@ enum DocumentEngine {
             files.append(url)
         }
         do {
-            let (pdf, plan) = try prepare(items, tool: tool, dpi: dpi)
+            let (pdf, plan) = try prepare(items, tool: tool, dpi: dpi, mark: mark)
             switch plan.action {
+            case .stamp:
+                guard let mark else { throw DocumentIssue("Missing watermark.") }
+                try write(mark.draw(pdf, plan: plan), plan.filename)
             case .compose:
                 try write(pdf.dataRepresentation(), plan.filename)
             case .split, .raster, .text, .ocr, .compress:
