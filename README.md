@@ -8,13 +8,16 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 
 ## Choose your download
 
-**[Open GitHub Releases](https://github.com/santiagoflores97/tools/releases)** and expand **Assets**. Sign in with an account that has repository access. The v0.2.1 packages include the app and its automation tools. Until the draft is published, only repository collaborators with push access can see it. Pick one file and skip the developer source archives.
+**Paperwork 0.3.0 is in testing.** [GitHub Releases](https://github.com/santiagoflores97/tools/releases) lists published versions and their available downloads. No developer-signed release is available yet. Repository collaborators can test unsigned builds under **[Desktop downloads](https://github.com/santiagoflores97/tools/actions/workflows/desktop.yml) → successful run → Artifacts**. Sign in, download the matching artifact and extract it first.
 
-| Computer | Choose this file in v0.2.1 | Install |
+| Computer | File in the v0.3.0 test build | Install |
 | --- | --- | --- |
 | Windows 64-bit | `Paperwork-Windows-x64-Setup.exe` | Run Setup and open **Paperwork** from Start |
 | Mac with Apple silicon | `Paperwork-macOS-Apple-Silicon.dmg` | Open the image and drag **Paperwork** to **Applications** |
 | Intel Mac | `Paperwork-macOS-Intel.dmg` | Open the image and drag **Paperwork** to **Applications** |
+| Debian 12 or 13, Intel/AMD 64-bit | `Paperwork-Debian-amd64.deb` | Open with your graphical package installer, then launch **Paperwork PDF** |
+
+**Debian** · From a terminal in the download folder, you can also run `sudo apt install ./Paperwork-Debian-amd64.deb`. This installs the app, `paperwork-cli` and `paperwork-desktop`. A desktop browser is needed for the graphical interface. The CLI works without one. For OCR and Word import, run `sudo apt install tesseract-ocr tesseract-ocr-eng libreoffice-writer`. To uninstall, run `sudo apt remove paperwork-local`.
 
 **Which Mac?** Open the Apple menu → **About This Mac**. Look for an Apple chip or an Intel processor.
 
@@ -37,10 +40,10 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 3. **Save the result.** The button at the bottom downloads a new file through your browser. Check your Downloads folder and keep the original.
 4. **Select Quit** in the top bar when finished. If you close the tab instead, the app exits after about 30 minutes without a browser check-in. Reopen the app icon to start again.
 
-To update from v0.2.1, use **Check for updates** at the bottom of the toolbox to compare the displayed version with GitHub. Quit the app and any automation processes. Run the new installer or replace the Mac app. Paperwork makes no background update requests.
+To check for a new build, use **Check for updates** at the bottom of the toolbox to compare the displayed version with GitHub. Quit the app and any automation processes. Install the new package or replace the Mac app. Paperwork makes no background update requests.
 
 > **Security notice**
-> These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. Checksums are included with the release.
+> These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. See [signing and license status](docs/distribution.md) before distributing builds.
 
 ## What you can do
 
@@ -70,7 +73,7 @@ Open **Watermark PDF**, choose a document and step through the preview. Change t
 
 ### Automate repetitive work
 
-The v0.2.1 downloads include a console launcher. Run all 19 operations in a terminal, chain them in a JSON batch, or connect an MCP client to a dedicated local folder. [See the automation guide and ready-to-copy configuration](docs/automation.md).
+The v0.3.0 test builds include a console launcher. Run all 19 operations in a terminal, chain them in a JSON batch, or connect an MCP client to a dedicated local folder. [See the automation guide and ready-to-copy configuration](docs/automation.md).
 
 ### Getting better conversions
 
@@ -95,7 +98,7 @@ Allow up to 200 MiB per request, including form data. Large scans can use consid
 
 ## Development
 
-Windows, macOS, iOS, iPadOS and the [browser app](apps/web/) share a local workflow for page selection, rotation and exports. Each build bundles the core and its own PDF libraries. [See the architecture, platform differences and tests](docs/architecture.md).
+Windows, macOS, Debian, iOS, iPadOS and the [browser app](apps/web/) share a local workflow for page selection, rotation and exports. Each build bundles the core and its own PDF libraries. [See the architecture, platform differences and tests](docs/architecture.md).
 
 [Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/tools/releases) · [Report a problem](https://github.com/santiagoflores97/tools/issues)
 
@@ -103,4 +106,4 @@ If reporting a problem, include your OS, Paperwork version and the tool you used
 
 ---
 
-Made by **el sujeto**
+Made by **Santiago Flores (el sujeto)**

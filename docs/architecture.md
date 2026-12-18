@@ -1,6 +1,6 @@
 # How Paperwork shares document logic
 
-Every app bundles [the same workflow module](../core/PaperworkCore.js). A local PDF library reads the inputs, the module plans the job, and an adapter executes the plan. There is no remote document service. Windows and macOS also share the entire desktop implementation.
+Every app bundles [the same workflow module](../core/PaperworkCore.js). A local PDF library reads the inputs, the module plans the job, and an adapter executes the plan. There is no remote document service. Windows, macOS and Debian also share the entire desktop implementation.
 
 | Concern | Where to make the change |
 | --- | --- |
@@ -44,7 +44,7 @@ The two JavaScript interfaces share one thumbnail queue. It renders a single job
 
 The supported tools depend on the libraries bundled with the app. A new rule applies to every adapter using that operation. A new PDF primitive still needs a compatible implementation in each engine that offers it.
 
-| Capability | Windows and macOS | iPhone and iPad | Browser |
+| Capability | Windows, macOS and Debian | iPhone and iPad | Browser |
 | --- | --- | --- | --- |
 | Organize, merge, rotate, split, images, text | PyMuPDF and Pillow | PDFKit and Image I/O | pdf-lib and PDF.js |
 | Watermarks | PyMuPDF | PDFKit and UIKit | pdf-lib and PDF.js |

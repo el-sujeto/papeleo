@@ -1,6 +1,6 @@
 # Automate Paperwork
 
-The **v0.2.1 desktop downloads** include the graphical app and `paperwork-cli`. Both use the same local PDF engine. You can run commands without opening a browser, installing Python or starting the graphical app.
+The **v0.3.0 desktop builds** include the graphical app and `paperwork-cli`. Both use the same local PDF engine. You can run commands without opening a browser, installing Python or starting the graphical app.
 
 ## Find the command
 
@@ -20,7 +20,9 @@ paperwork list
 
 The alias lasts for this terminal session. For portable ZIPs use the corresponding executable in the extracted folder. Keep the application together with its libraries.
 
-**Developers and Linux** · With Python 3.12 and pipx, run `pipx install ".[mcp]"` from the repository root. This installs the `paperwork` command in an isolated environment. Use `pipx install .` for CLI and batch alone. Inside an existing virtual environment, use `python -m pip install ".[mcp]"`. Reinstall after source changes.
+**Debian 12 and 13 (amd64)** · Install the DEB and run `paperwork-cli list`. Use `paperwork-cli` wherever the examples say `paperwork`. The package leaves the separate Debian document manager’s command alone. If you have no existing command by that name, `alias paperwork=paperwork-cli` makes the examples work unchanged for this shell session.
+
+**Developers** · With Python 3.12 and pipx, run `pipx install ".[mcp]"` from the repository root. This installs the `paperwork` command in an isolated environment. Use `pipx install .` for CLI and batch alone. Inside an existing virtual environment, use `python -m pip install ".[mcp]"`. Reinstall after source changes.
 
 ## One job
 
@@ -80,7 +82,7 @@ Paths resolve relative to the manifest. Jobs run in order, one at a time. On fai
 }
 ```
 
-For Windows, the default command is `C:/Users/YOUR_NAME/AppData/Local/Programs/Paperwork/paperwork-cli.exe`. Use a folder such as `C:/Users/YOUR_NAME/Paperwork-Inbox`. For Codex, an equivalent entry in `config.toml` is shown below.
+For Debian use `/usr/bin/paperwork-cli` with an absolute inbox path such as `/home/alex/Paperwork-Inbox`. For Windows, the default command is `C:/Users/YOUR_NAME/AppData/Local/Programs/Paperwork/paperwork-cli.exe`. Use a folder such as `C:/Users/YOUR_NAME/Paperwork-Inbox`. For Codex, an equivalent entry in `config.toml` is shown below.
 
 ```toml
 [mcp_servers.paperwork]

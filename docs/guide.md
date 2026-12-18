@@ -56,16 +56,18 @@ python packaging/check.py
 
 The packaged test starts the executable with a fixed test port on loopback, uses generated documents to exercise its HTTP endpoints, and verifies shutdown. Install both external tools before running the full suite. Set the environment variable `PAPERWORK_CORE_ONLY=1` to skip LibreOffice and Tesseract. Normal launches use a free port selected by the OS.
 
-The [desktop workflow](https://github.com/santiagoflores97/tools/actions/workflows/desktop.yml) builds on Windows x64, Apple silicon and Intel Macs. Each job tests its own packaged executable before archiving it. The [full regression suite](https://github.com/santiagoflores97/tools/actions/workflows/test.yml) runs on Linux with both optional tools installed. The tests cover the built-in conversions but cannot check OS trust prompts or visual fidelity on arbitrary documents.
+The [desktop workflow](https://github.com/santiagoflores97/tools/actions/workflows/desktop.yml) builds on Debian 12 amd64, Windows x64, Apple silicon and Intel Macs. Each job tests its own packaged executable before archiving it. The [full regression suite](https://github.com/santiagoflores97/tools/actions/workflows/test.yml) runs on Linux with both optional tools installed. The tests cover the built-in conversions but cannot check OS trust prompts or visual fidelity on arbitrary documents.
 
 Install the local Python package again after automation or engine changes before packaging, so the bundled console entry point has the current code. See [automation](automation.md) for standalone use.
 
-For a new release, update [the release notes](release-notes.md) and push a new version tag such as `v0.2.0` from the reviewed commit. GitHub builds all three apps and runs the full regression suite. After every job passes, it tests each ZIP, checks for the Windows setup file and both Mac disk images, computes checksums and creates a draft with all six builds. Review the draft, then publish it from **Releases**. Manual workflow runs only build and test.
+### Debian package
 
-### Distribution options
+Build on Debian 12 amd64 with `dpkg-dev`, `binutils` and `xz-utils` available. After the desktop build above, run `python packaging/debian.py` for `dist/Paperwork-Debian-amd64.deb`. Building on a newer system can add dependencies on newer glibc symbols. CI uses the Debian 12 base for compatibility with 12 and 13. The package reuses both frozen entry points, the shared libraries and the existing desktop UI. The menu item opens the default browser via `xdg-open`.
 
-- The Windows installer uses Inno Setup in per-user mode. For verified publisher identity, sign the executable and installer with an appropriate Authenticode certificate, timestamp both signatures and verify them before publishing checksums.
-- The Mac workflow verifies the app’s local code signature and mounts each DMG to check it. Developer ID signing, hardened runtime, notarization and stapling require Apple signing credentials. The current images have no notarization.
-- Homebrew Cask and WinGet distribution depend on stable, fetchable installer URLs and checksums. The current repository requires GitHub authentication. A public package index would need a separate decision about distributing builds, dependency licenses and signing. For now, GitHub Releases and a local pipx install are supported.
+CI installs and uninstalls the package inside a disposable container. It tests as a standard user before and after installing optional converters. The CI-only script creates a user and changes system packages. Do not run it on a personal machine.
+
+### Releases
+
+[Developer identity, release automation and licensing](distribution.md) · [Draft release notes](release-notes.md)
 
 Made by **el sujeto**
