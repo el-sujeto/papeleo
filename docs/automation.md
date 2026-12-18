@@ -1,6 +1,6 @@
 # Automate Paperwork
 
-The **v0.2.0 desktop downloads** include the graphical app and `paperwork-cli`. Both use the same local PDF engine. You can run commands without opening a browser, installing Python or starting the graphical app.
+The **v0.2.1 desktop downloads** include the graphical app and `paperwork-cli`. Both use the same local PDF engine. You can run commands without opening a browser, installing Python or starting the graphical app.
 
 ## Find the command
 

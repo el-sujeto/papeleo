@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 mkdirSync('dist', { recursive: true })
 cpSync('src', 'dist', { recursive: true })
-for (const name of ['watermark.css', 'watermark.js', 'thumbnails.js', 'thumbnails.css']) cpSync('../../static/' + name, 'dist/' + name)
+for (const name of ['watermark.css', 'watermark.js', 'thumbnails.js', 'thumbnails.css', 'credit.js', 'credit.css']) cpSync('../../static/' + name, 'dist/' + name)
 cpSync('../../core/PaperworkCore.js', 'dist/core.js')
 for (const [file, vendor] of Object.entries({
   'pdf-lib.js': 'pdf-lib/dist/pdf-lib.min.js',

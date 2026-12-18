@@ -1,6 +1,3 @@
-.credit { padding: 28px 0 34px; text-align:center; font-size:13px; color:#686960 }
-.credit button,.credit a { padding:8px; border:none; font-size:13px; color:inherit; background:none }
-.credit p { font-style:italic }
 dialog:has(.wm) #art { display:none }
 dialog:has(.wm) h2 { margin:2px 40px 4px 0 }
 dialog:has(.wm) #drop { padding:12px; margin:14px 0 8px }

@@ -2,10 +2,10 @@ name: Browser toolbox
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['apps/web/**', 'static/watermark.*', 'static/thumbnails.*', 'core/**', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'static/watermark.*', 'static/thumbnails.*', 'static/credit.*', 'core/**', '.github/workflows/web.yml']
   push:
     branches: [main, 'web/**']
-    paths: ['apps/web/**', 'static/watermark.*', 'static/thumbnails.*', 'core/**', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'static/watermark.*', 'static/thumbnails.*', 'static/credit.*', 'core/**', '.github/workflows/web.yml']
 permissions:
   contents: read
 jobs:

@@ -140,10 +140,7 @@ struct Toolbox: View {
                     }
                     Button("Made by el sujeto") { joke.toggle() }
                         .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
-                    if joke {
-                        Text("¿No ordenaste tu papeleo anoche?").italic().font(.footnote)
-                            .frame(maxWidth: .infinity)
-                    }
+                        .sheet(isPresented: $joke) { Memo() }
                 }
                 .padding()
                 .frame(maxWidth: 850)

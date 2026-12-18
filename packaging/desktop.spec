@@ -23,6 +23,6 @@ cli = EXE(pyz, hooks + [a.scripts[-1]], [], name='paperwork-cli', console=True,
 dist = COLLECT(gui, cli, a.binaries, a.datas, name='Paperwork', upx=False)
 if sys.platform == 'darwin':
     app = BUNDLE(dist, name='Paperwork.app', icon=os.path.join(root, 'build', 'paperwork.icns'),
-                 bundle_identifier='com.santiagoflores97.paperwork', version='0.2.0',
+                 bundle_identifier='com.santiagoflores97.paperwork', version='0.2.1',
                  info_plist={'CFBundleExecutable': 'Paperwork', 'LSBackgroundOnly': False,
                              'NSHumanReadableCopyright': 'Made by el sujeto'})

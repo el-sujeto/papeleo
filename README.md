@@ -8,9 +8,9 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 
 ## Choose your download
 
-**[Open GitHub Releases](https://github.com/santiagoflores97/tools/releases)** and expand **Assets**. Sign in with an account that has repository access. The v0.2.0 packages include the app and its automation tools. Pick one file and skip the developer source archives.
+**[Open GitHub Releases](https://github.com/santiagoflores97/tools/releases)** and expand **Assets**. Sign in with an account that has repository access. The v0.2.1 packages include the app and its automation tools. Pick one file and skip the developer source archives.
 
-| Computer | Choose this file in v0.2.0 | Install |
+| Computer | Choose this file in v0.2.1 | Install |
 | --- | --- | --- |
 | Windows 64-bit | `Paperwork-Windows-x64-Setup.exe` | Run Setup and open **Paperwork** from Start |
 | Mac with Apple silicon | `Paperwork-macOS-Apple-Silicon.dmg` | Open the image and drag **Paperwork** to **Applications** |
@@ -29,7 +29,7 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 3. **Save the result.** The button at the bottom downloads a new file through your browser. Check your Downloads folder and keep the original.
 4. **Select Quit** in the top bar when finished. If you close the tab instead, the app exits after about 30 minutes without a browser check-in. Reopen the app icon to start again.
 
-To update from v0.2.0, use **Check for updates** at the bottom of the toolbox to compare the displayed version with GitHub. Quit the app and any automation processes. Run the new installer or replace the Mac app. Paperwork makes no background update requests.
+To update from v0.2.1, use **Check for updates** at the bottom of the toolbox to compare the displayed version with GitHub. Quit the app and any automation processes. Run the new installer or replace the Mac app. Paperwork makes no background update requests.
 
 > **Security notice**
 > These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. Checksums are included with the release.
@@ -62,7 +62,7 @@ Open **Watermark PDF**, choose a document and step through the preview. Change t
 
 ### Automate repetitive work
 
-The v0.2.0 downloads include a console launcher. Run all 19 operations in a terminal, chain them in a JSON batch, or connect an MCP client to a dedicated local folder. [See the automation guide and ready-to-copy configuration](docs/automation.md).
+The v0.2.1 downloads include a console launcher. Run all 19 operations in a terminal, chain them in a JSON batch, or connect an MCP client to a dedicated local folder. [See the automation guide and ready-to-copy configuration](docs/automation.md).
 
 ### Getting better conversions
 

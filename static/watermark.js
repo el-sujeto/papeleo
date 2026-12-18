@@ -107,22 +107,3 @@ function watermarkEditor({host, renderPage, changed}) {
     }
   }
 }
-
-function addCredit() {
-  const footer = document.createElement('footer')
-  footer.className = 'credit'
-  const credit = document.createElement('button')
-  credit.type = 'button'
-  credit.textContent = 'Made by el sujeto'
-  const joke = document.createElement('p')
-  joke.hidden = true
-  joke.lang = 'es'
-  joke.textContent = '¿No ordenaste tu papeleo anoche?'
-  credit.onclick = () => {
-    joke.hidden = !joke.hidden
-    if (!joke.hidden) joke.scrollIntoView({block: 'nearest'})
-  }
-  footer.append(credit, joke)
-  document.querySelector('main').append(footer)
-  return footer
-}

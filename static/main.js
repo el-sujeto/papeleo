@@ -279,5 +279,5 @@ const updates=document.createElement('a')
 updates.href='https://github.com/santiagoflores97/tools/releases/latest'
 updates.target='_blank'
 updates.rel='noopener noreferrer'
-updates.textContent='v0.2.0 · Check for updates ↗'
+updates.textContent='v0.2.1 · Check for updates ↗'
 credit.append(document.createElement('br'),updates)

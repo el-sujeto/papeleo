@@ -1,7 +1,7 @@
 [Setup]
 AppId=com.santiagoflores97.paperwork
 AppName=Paperwork
-AppVersion=0.2.0
+AppVersion=0.2.1
 AppPublisher=el sujeto
 AppPublisherURL=https://github.com/santiagoflores97/tools
 DefaultDirName={localappdata}\Programs\Paperwork
