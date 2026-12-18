@@ -71,18 +71,19 @@ function control(title,choices){
  label.append(input)
  return {label,input}
 }
-async function request(op,files,value,fields){
+async function request(op,files,value,fields,page){
  const body=new FormData()
  files.forEach(file=>body.append('file',file))
  body.append('value',value||'')
  body.append('fields',JSON.stringify(fields))
+ if(page!==undefined)body.append("page",String(page))
  const response=await fetch('/run/'+op,{method:'POST',headers:{'X-Local':'1'},body})
  if(!response.ok)throw Error(response.status===413?'The file limit is 200 MB per job.':await response.text())
  return response
 }
 function openTool(tool){
  const [op,,name,desc,,setting]=tool
- let files=[],fields={},option
+ let files=[],fields={},option,mark
  $('#art').innerHTML=art(tool)
  $('h2').textContent=name
  $('#desc').textContent=desc
@@ -92,7 +93,13 @@ function openTool(tool){
  $('#drop').firstChild.nodeValue='Choose '+pick.accept+' or drop here'
  go.textContent=name+' ↓'
  go.disabled=true
- if(setting){
+ if(op==='watermark'){
+  mark=watermarkEditor({
+   host:$('#settings'),changed:()=>{statusLine.textContent=''},
+   renderPage:async(file,page,text,style)=>(await request(op,[file],text,style,page)).json()
+  })
+  option=mark.input
+ }else if(setting){
   const choices=Array.isArray(setting)
   const {input,label}=control(choices?setting[0]:setting,choices?setting.slice(1):null)
   option=input
@@ -129,6 +136,7 @@ function openTool(tool){
   files=pick.multiple?files.concat([...incoming]):[incoming[0]]
   list()
   statusLine.textContent=''
+  if(mark)mark.load(files[0])
   if(!['forms','order'].includes(op))return
   fields={}
   $('#fields').replaceChildren()
@@ -162,7 +170,7 @@ function openTool(tool){
   go.disabled=true
   statusLine.textContent='Processing locally…'
   try{
-   const response=await request(op,files,option?.value,fields)
+   const response=await request(op,files,mark?option.value.trim():option?.value,mark?mark.settings():fields)
    const blob=await response.blob()
    if(id!==generation)return
    const a=document.createElement('a')
@@ -249,3 +257,12 @@ async function desktopSession(){
  $('.bar').append(quit)
 }
 desktopSession()
+
+
+const credit=addCredit()
+const updates=document.createElement('a')
+updates.href='https://github.com/santiagoflores97/tools/releases/latest'
+updates.target='_blank'
+updates.rel='noopener noreferrer'
+updates.textContent='v0.2.0 · Check for updates ↗'
+credit.append(document.createElement('br'),updates)

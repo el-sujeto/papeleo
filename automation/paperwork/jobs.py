@@ -26,10 +26,17 @@ class Job(BaseModel):
     dpi: int | None = Field(None, description="Image export resolution. Default 150.")
     mode: Literal["editable", "appearance", "lossless", "smaller"] | None = None
     label: str | None = Field(None, description="Required for watermark")
+    color: str | None = Field(None, description="Watermark color in #RRGGBB")
+    opacity: int | None = Field(None, description="Watermark opacity in percent, 1–100")
+    angle: int | None = Field(None, description="Watermark tilt in degrees, -180 to 180")
+    size: int | None = Field(None, description="Maximum type size in points, 8–144")
+    position: str | None = Field(None, description="center, top, bottom, left or right")
     fields: dict[str, str] | None = Field(None, description="PDF field IDs mapped to values for forms")
 
     @model_validator(mode="after")
     def check_options(self):
+        if self.tool != "watermark" and self.style():
+            raise ValueError("Watermark settings require the watermark operation.")
         rule = RULES[self.tool]
         if len(self.inputs) < rule.get("minimum", 1):
             raise ValueError("Choose at least two PDFs to merge.")
@@ -45,6 +52,9 @@ class Job(BaseModel):
         if self.mode and self.tool == "compress" and self.mode not in ("lossless", "smaller"):
             raise ValueError("Compression mode must be lossless or smaller.")
         return self
+
+    def style(self):
+        return self.model_dump(include={"color", "opacity", "angle", "size", "position"}, exclude_none=True)
 
     def value(self):
         if self.tool in PASSWORD_TOOLS:
@@ -112,7 +122,7 @@ def run_job(root: Path, job: Job):
         info = execute("inspect", inputs)
         if set(job.fields) - {str(field["id"]) for field in info["fields"]}:
             raise ValueError("Unknown form field ID. Use inspect on this PDF first.")
-    result = execute(job.tool, inputs, value=job.value(), fields=job.fields)
+    result = execute(job.tool, inputs, value=job.value(), fields=job.fields, watermark=job.style())
     extension = "." + result.extension
     if not target.suffix:
         target = file_path(root, job.output + extension, restricted)

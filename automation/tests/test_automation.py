@@ -99,6 +99,12 @@ class AgentTests(Workspace, unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("private coast", str(reply))
             self.assertNotIn(str(self.root), str(reply))
             self.assertIn("private coast", (self.folder / "notes.txt").read_text())
+            stamp = dict(job, tool="watermark", label="Reviewed", color="#ce2910",
+                         opacity=55, size=22, angle=15, position="top", output="marked")
+            marked = await client.call_tool("pdf_run", {"job": stamp})
+            self.assertFalse(marked.isError, marked)
+            with pdf.open(self.folder / "marked.pdf") as doc:
+                self.assertIn("Reviewed", doc[1].get_text())
             repeat = await client.call_tool("pdf_run", {"job": job})
             self.assertTrue(repeat.isError)
             batch = await client.call_tool("pdf_batch", {"jobs": [

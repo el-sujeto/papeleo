@@ -22,3 +22,12 @@ for (const example of require('../core/cases.json')) {
     }
   })
 }
+
+test('watermarks default consistently and fit visible pages', () => {
+  const style = core.watermark()
+  assert.equal(style.opacity, 30)
+  assert.deepEqual(core.place(style, 600, 800, 4), {x: 300, y: 400, size: 48})
+  const long = core.place({...style, position: 'top', angle: 0}, 200, 400, 40)
+  assert.ok(long.size < 5 && long.y < 30)
+  assert.throws(() => core.watermark({position:'outside'}))
+})

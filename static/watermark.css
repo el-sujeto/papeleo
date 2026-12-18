@@ -1,0 +1,33 @@
+.credit { padding: 28px 0 34px; text-align:center; font-size:13px; color:#686960 }
+.credit button,.credit a { padding:8px; border:none; font-size:13px; color:inherit; background:none }
+.credit p { font-style:italic }
+dialog:has(.wm) #art { display:none }
+dialog:has(.wm) h2 { margin:2px 40px 4px 0 }
+dialog:has(.wm) #drop { padding:12px; margin:14px 0 8px }
+dialog:has(.wm) #files { font-size:13px; color:#65655e; overflow-wrap:anywhere; margin:6px 0 }
+#settings .wm { display:grid; gap:16px; margin-top:12px; align-items:start }
+.wm [hidden] { display:none }
+.wm-stage { background:#f3f3ef; border:1px solid #e6e6de; padding:10px; border-radius:14px; min-width:0 }
+.wm-sheet { height:clamp(148px,27dvh,240px); position:relative; display:grid; place-items:center; padding:5px }
+.wm-sheet img { max-width:100%; max-height:100%; object-fit:contain; position:absolute; filter:drop-shadow(0 2px 3px #0001) }
+.wm-sheet span { position:absolute; font-size:13px; padding:7px; color:#52554f; background:#f3f3efd9; border-radius:8px; text-align:center }
+.wm-nav { display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:5px; font-size:13px; font-weight:600 }
+.wm-nav button { font:22px/1 Arial; width:38px; height:34px; padding:0; border-radius:10px }
+.wm-options { display:grid; gap:12px; min-width:0 }
+#settings .wm label { margin:0; font-size:14px; font-weight:600; color:#343632 }
+.wm-pair { display:grid; grid-template-columns:1fr 2fr; gap:12px }
+#settings .wm input,#settings .wm select { display:block; font-size:16px; height:40px; padding:7px; margin:5px 0 0; width:100%; font-weight:400 }
+#settings .wm input[type=color] { padding:2px 4px; cursor:pointer }
+#settings .wm input[type=range] { height:22px; accent-color:#e85a31; padding:0; margin-top:4px; cursor:pointer }
+.wm label span { float:right; color:#575852; font-variant-numeric:tabular-nums; font-weight:400 }
+.wm-reset { font-size:13px; padding:8px 10px; justify-self:start }
+@media(min-width:740px) {
+  dialog:has(.wm) { width:min(820px,94vw); max-width:94vw }
+  #settings .wm { grid-template-columns:1.15fr 1fr; gap:24px }
+  .wm-sheet { height:325px }
+}
+@media(max-width:739px) {
+  dialog:has(.wm) { max-height:94dvh; padding:18px }
+  .wm-stage { position:sticky; top:-18px; z-index:1 }
+  .wm-sheet { height:clamp(110px,22dvh,210px) }
+}

@@ -21,12 +21,12 @@ exe = {'win32':'Paperwork/Paperwork.exe',
        'darwin':'Paperwork.app/Contents/MacOS/Paperwork'}.get(sys.platform,'Paperwork/Paperwork')
 process = subprocess.Popen([str(Path('dist', exe).resolve()), '--test-server'])
 try:
-    for attempt in range(60):
+    for attempt in range(90):
         assert process.poll() is None, process.returncode
         try:
             check('/desktop', 204)
             break
-        except ConnectionRefusedError:
+        except (ConnectionRefusedError, TimeoutError):
             time.sleep(.5)
     else:
         raise TimeoutError('Desktop app did not start')

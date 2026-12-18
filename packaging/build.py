@@ -14,18 +14,8 @@ for y in (0, 216, 432):
     if y:
         points = [(150,300),(274,242),(512,354),(750,242),(874,300),(512,470)]
     draw.polygon([(x,v+y) for x,v in points], fill='#ff6338')
-options = []
 if sys.platform in ('darwin','win32'):
     path = build / ('paperwork.icns' if sys.platform == 'darwin' else 'paperwork.ico')
     icon.save(path)
-    options = ['--icon', str(path)]
-if sys.platform == 'darwin':
-    options += ['--osx-bundle-identifier','com.santiagoflores97.paperwork']
-subprocess.run([
-    sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
-    '--name', 'Paperwork', '--add-data', 'static:static',
-    '--add-data', 'core/PaperworkCore.js:core', '--collect-data', 'docx',
-    '--collect-data', 'pymupdf', '--recursive-copy-metadata', 'pdf2docx',
-    '--recursive-copy-metadata', 'Flask', '--copy-metadata', 'Pillow',
-    *options, 'desktop.py'
-],check=True)
+subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
+                "packaging/desktop.spec"], check=True)

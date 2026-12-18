@@ -17,7 +17,7 @@ class Output:
     extension: str
 
 
-def execute(tool: str, files: list[bytes], *, value="", fields=None) -> Output | dict:
+def execute(tool: str, files: list[bytes], *, value="", fields=None, watermark=None, preview_page=None) -> Output | dict:
     if tool not in TOOLS and tool not in ("inspect", "preview"):
         raise UnknownTool(tool)
     if not files:
@@ -49,7 +49,20 @@ def execute(tool: str, files: list[bytes], *, value="", fields=None) -> Output |
         request["rotation"] = int(value)
     elif tool in ("png", "jpg"):
         request["dpi"] = int(value)
+    elif tool == "watermark":
+        if preview_page is not None:
+            if not 0 <= preview_page < len(doc):
+                raise ValueError("Page outside document.")
+            request["selection"] = [{"source": 0, "index": preview_page}]
+        indices = range(len(doc)) if preview_page is None else [preview_page]
+        request["metrics"] = mupdf.measure_mark(doc, value, indices)
+        if watermark is not None:
+            request["watermark"] = watermark
     job = plan(request)
+    if tool == "watermark" and preview_page is not None:
+        mupdf.watermark(doc, value, job)
+        return mupdf.mark_preview(doc, preview_page)
+
 
     action = job["action"]
     if action == "word":

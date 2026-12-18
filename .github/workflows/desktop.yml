@@ -5,6 +5,8 @@ on:
     paths:
       - '*.py'
       - 'packaging/**'
+      - 'automation/**'
+      - 'pyproject.toml'
       - 'backend/**'
       - 'core/**'
       - 'static/**'
@@ -41,7 +43,7 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements*.txt
-      - run: python -m pip install --prefer-binary -r requirements.txt "pyinstaller>=6.15,<7"
+      - run: python -m pip install --prefer-binary -r requirements.txt ".[mcp]" "pyinstaller>=6.15,<7"
       - name: Build desktop app
         run: python packaging/build.py
       - name: Test bundled app and built-in tools
@@ -51,15 +53,45 @@ jobs:
       - name: Archive Windows folder
         if: runner.os == 'Windows'
         run: python -m zipfile -c Paperwork-Windows-x64.zip dist/Paperwork
+      - name: Create and test per-user Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+          & $compiler packaging\installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $process = Start-Process .\Paperwork-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
+          if ($process.ExitCode) { exit $process.ExitCode }
+          $install = "$env:LOCALAPPDATA\Programs\Paperwork"
+          if (!(Test-Path "$install\Paperwork.exe")) { throw "Missing application" }
+          python packaging/check_console.py "$install\paperwork-cli.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $remove = Start-Process "$install\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
+          if ($remove.ExitCode) { exit $remove.ExitCode }
       - name: Verify and archive Mac app
         if: runner.os == 'macOS'
         run: |
+          python packaging/check_console.py dist/Paperwork.app/Contents/MacOS/paperwork-cli
           codesign --verify --deep --strict dist/Paperwork.app
           ditto -c -k --keepParent dist/Paperwork.app Paperwork-${{ matrix.target }}.zip
+          mkdir build/disk
+          ditto dist/Paperwork.app build/disk/Paperwork.app
+          ln -s /Applications build/disk/Applications
+          image="Paperwork-${{ matrix.target }}.dmg"
+          hdiutil create -volname Paperwork -srcfolder build/disk -format UDZO "$image"
+          hdiutil verify "$image"
+          hdiutil attach -nobrowse -readonly -mountpoint "$PWD/build/mounted" "$image"
+          test -L build/mounted/Applications
+          codesign --verify --deep --strict build/mounted/Paperwork.app
+          hdiutil detach "$PWD/build/mounted"
       - uses: actions/upload-artifact@v6
         with:
           name: Paperwork-${{ matrix.target }}
-          path: Paperwork-${{ matrix.target }}.zip
+          path: |
+            Paperwork-${{ matrix.target }}.zip
+            Paperwork-${{ matrix.target }}*.exe
+            Paperwork-${{ matrix.target }}.dmg
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
@@ -94,7 +126,10 @@ jobs:
               grep -Fx 'Paperwork.app/Contents/MacOS/Paperwork' entries.txt
             fi
           done
-          sha256sum Paperwork-*.zip > SHA256SUMS.txt
+          test -s Paperwork-Windows-x64-Setup.exe
+          test -s Paperwork-macOS-Apple-Silicon.dmg
+          test -s Paperwork-macOS-Intel.dmg
+          sha256sum Paperwork-*.zip Paperwork-*.exe Paperwork-*.dmg > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
       - name: Create draft with checksums
         env:
@@ -104,4 +139,4 @@ jobs:
           gh release create "$VERSION" --verify-tag --draft \
             --title "Paperwork $VERSION · Windows and macOS" \
             --notes-file docs/release-notes.md \
-            downloads/Paperwork-*.zip downloads/SHA256SUMS.txt
+            downloads/Paperwork-*.zip downloads/Paperwork-*.exe downloads/Paperwork-*.dmg downloads/SHA256SUMS.txt

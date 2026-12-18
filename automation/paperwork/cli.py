@@ -9,7 +9,7 @@ from .jobs import Job, OPTIONS, TOOLS, execute, failure, read_files, run_batch, 
 
 
 def parser():
-    cli = argparse.ArgumentParser(prog="paperwork", description="Local PDF automation")
+    cli = argparse.ArgumentParser(prog="paperwork", description="Local PDF automation", epilog="Made by el sujeto")
     commands = cli.add_subparsers(dest="tool", required=True)
     commands.add_parser("list", help="List supported commands")
     commands.add_parser("inspect", help="Read page count and form fields").add_argument("input")
@@ -35,6 +35,11 @@ def parser():
             case "fields":
                 command.add_argument("--fields", type=Path, required=True, help="JSON file of field IDs and values")
             case "label":
+                command.add_argument("--color", help="Hex, e.g. #354052")
+                command.add_argument("--opacity", type=int, help="1–100 percent, default 30")
+                command.add_argument("--angle", type=int, help="Degrees, default 30")
+                command.add_argument("--size", type=int, help="Maximum points, default 48")
+                command.add_argument("--position", choices=["top", "bottom", "left", "right", "center"])
                 command.add_argument("--label", required=True, help="Watermark text")
     return cli
 

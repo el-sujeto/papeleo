@@ -69,3 +69,19 @@ class BackendTests(unittest.TestCase):
     def test_no_code_interpolation(self):
         with self.assertRaises(ValueError):
             execute('order', [self.source], value='1"+"2')
+
+    def test_watermark_preview_matches_export(self):
+        import base64
+        settings = dict(angle=-28, size=34, opacity=73, color="#ab3600", position="bottom")
+        args = dict(value="Paid", watermark=settings)
+        stamped = execute("watermark", [self.source], **args)
+        doc = pdf.open(stream=stamped.data, filetype="pdf")
+        for i, page in enumerate(doc):
+            preview = execute("watermark", [self.source], preview_page=i, **args)
+            self.assertEqual(preview["count"], 2)
+            self.assertIn("Paid", page.get_text())
+            scale = 900 / max(page.rect.width, page.rect.height)
+            self.assertEqual(base64.b64decode(preview["preview"]),
+                             page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes())
+        with self.assertRaises(ValueError):
+            execute("watermark", [self.source], value="test", watermark={"opacity": 101})

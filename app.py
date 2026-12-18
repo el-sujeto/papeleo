@@ -37,8 +37,13 @@ def run(op):
         abort(403)
     try:
         fields = json.loads(request.form.get('fields') or '{}') if op == 'forms' else {}
+        options = {}
+        if op == "watermark":
+            options["watermark"] = json.loads(request.form.get("fields") or "{}")
+            if "page" in request.form:
+                options["preview_page"] = int(request.form["page"])
         output = execute(op, [file.read() for file in request.files.getlist('file')],
-                         value=request.form.get('value', ''), fields=fields)
+                         value=request.form.get('value', ''), fields=fields, **options)
         if isinstance(output, dict):
             return output
         return send_file(io.BytesIO(output.data), as_attachment=True,

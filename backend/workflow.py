@@ -1,10 +1,12 @@
 """Call the same bundled planner as iOS and the browser. No document bytes here."""
 import json
+import sys
 from pathlib import Path
 
 import quickjs
 
-CORE = Path(__file__).resolve().parents[1] / "core" / "PaperworkCore.js"
+ROOT = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
+CORE = ROOT / "core" / "PaperworkCore.js"
 _SOURCE = CORE.read_text(encoding="utf-8")
 
 

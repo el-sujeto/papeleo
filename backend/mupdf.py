@@ -106,17 +106,44 @@ def per_page(doc, job):
     return buffer.getvalue()
 
 
-def stamp(doc, label):
-    if label is not None and not label.strip():
-        raise ValueError("Enter watermark text.")
+def measure_mark(doc, label, indices):
+    if not isinstance(label, str) or not label.strip() or len(label) > 160:
+        raise ValueError("Use 1–160 characters for the watermark.")
+    if any(not c.isprintable() or ord(c) > 255 for c in label):
+        raise ValueError("The watermark font supports single-line Latin text.")
+    width = pdf.get_text_length(label, fontname="hebo", fontsize=1)
+    return [[page.rect.width, page.rect.height, width] for page in (doc[i] for i in indices)]
+
+
+def watermark(doc, label, job):
+    style = job["watermark"]
+    rgb = tuple(v / 255 for v in bytes.fromhex(style["color"][1:]))
+    for step in job["pages"]:
+        page = doc[step["index"]]
+        spot = step["placement"]
+        size = spot["size"]
+        width = pdf.get_text_length(label, fontname="hebo", fontsize=size)
+        center = pdf.Point(spot["x"], spot["y"])
+        start = pdf.Point(center.x - width / 2, center.y + size * .35)
+        page.insert_text(start * page.derotation_matrix, label, fontname="hebo",
+                         fontsize=size, rotate=page.rotation, color=rgb,
+                         fill_opacity=style["opacity"] / 100,
+                         morph=(center * page.derotation_matrix, pdf.Matrix(style["angle"])))
+
+
+def mark_preview(doc, index):
+    page = doc[index]
+    scale = 900 / max(page.rect.width, page.rect.height)
+    data = page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes()
+    return dict(count=len(doc), preview=base64.b64encode(data).decode())
+
+
+def number_pages(doc):
     for page in doc:
-        number = label is None
-        text = str(page.number + 1) if number else label
-        size = 12 if number else min(48, page.rect.width * .9 / pdf.get_text_length(text, fontsize=1))
-        x = (page.rect.width - pdf.get_text_length(text, fontsize=size)) / 2
-        y = page.rect.height - 20 if number else page.rect.height / 2
-        page.insert_text(pdf.Point(x, y) * page.derotation_matrix, text, fontsize=size,
-                         rotate=page.rotation, fill_opacity=1 if number else .28)
+        text = str(page.number + 1)
+        x = (page.rect.width - pdf.get_text_length(text, fontsize=12)) / 2
+        page.insert_text(pdf.Point(x, page.rect.height - 20) * page.derotation_matrix,
+                         text, fontsize=12, rotate=page.rotation)
 
 
 def export_pdf(docs, job, tool, value, fields):
@@ -140,7 +167,10 @@ def export_pdf(docs, job, tool, value, fields):
         if value != "Lossless":
             doc.rewrite_images(dpi_threshold=180, dpi_target=150, quality=82)
     elif action == "stamp":
-        stamp(doc, None if tool == "number" else value)
+        if tool == "number":
+            number_pages(doc)
+        else:
+            watermark(doc, value, job)
     elif action not in ("unlock", "ocr"):
         raise ValueError("Unsupported PDF action.")
 
