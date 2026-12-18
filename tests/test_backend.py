@@ -6,6 +6,7 @@ from zipfile import ZipFile
 
 import pymupdf as pdf
 
+from backend import mupdf
 from backend.engine import execute
 from backend.workflow import plan
 
@@ -42,6 +43,16 @@ class BackendTests(unittest.TestCase):
         doc = pdf.open(stream=result.data, filetype=result.extension)
         self.assertEqual([p.rotation for p in doc], [270, 0, 270])
         self.assertEqual([p.get_text().strip() for p in doc], ['Fixture 1', 'Fixture 0', 'Fixture 1'])
+
+    def test_interleaved_sources_with_independent_copies(self):
+        docs = [mupdf.open_pdf(self.source) for _ in range(2)]
+        selection = [{"source": 1, "index": 1}, {"source": 0, "index": 0},
+                     {"source": 1, "index": 1, "turns": 2}]
+        job = plan({"tool": "merge", "sources": [{"count": 2, "rotations": [0, 270]}] * 2,
+                    "selection": selection})
+        result = mupdf.compose(docs, job["pages"])
+        self.assertEqual([p.rotation for p in result], [270, 0, 90])
+        self.assertEqual([p.get_text().strip() for p in result], ["Fixture 1", "Fixture 0", "Fixture 1"])
 
     def test_render_container(self):
         images = execute('png', [self.source], value='150')

@@ -56,19 +56,32 @@ def images(files, pages):
             img.convert("RGBA").save(data, "PNG")
             page = doc.new_page(width=img.width * .48, height=img.height * .48)
             page.insert_image(page.rect, stream=data.getvalue())
-    return doc
+    return doc.tobytes(deflate=True)
+
+
+def extract_text(doc):
+    return "\n".join(page.get_text(sort=True) for page in doc).encode()
 
 
 def compose(docs, steps):
     # Keep whole documents intact where possible (bookmarks, forms and links).
-    # Merge requests include every source in document order, once.
+    # doc.select can alias duplicate pages, so copy independently if turns differ.
     doc = docs[0]
-    if len(docs) > 1:
-        for source in dict.fromkeys(step["source"] for step in steps):
-            if source:
-                doc.insert_pdf(docs[source])
-    elif len(steps) != len(doc) or any(i != s["index"] for i, s in enumerate(steps)):
-        doc.select([step["index"] for step in steps])
+    order = [(s["source"], s["index"]) for s in steps]
+    whole = sum(map(len, docs)) == len(order) and order == [
+        (source, i) for source, d in enumerate(docs) for i in range(len(d))
+    ]
+    rotations = {ref: step["rotation"] for ref, step in zip(order, steps)}
+    independent = any(rotations[ref] != step["rotation"] for ref, step in zip(order, steps))
+    if whole:
+        for other in docs[1:]:
+            doc.insert_pdf(other)
+    elif len(docs) == 1 and not independent:
+        doc.select([index for _, index in order])
+    else:
+        doc = pdf.open()
+        for source, index in order:
+            doc.insert_pdf(docs[source], from_page=index, to_page=index)
     for page, step in zip(doc, steps, strict=True):
         if step["rotation"] != page.rotation:
             page.set_rotation(step["rotation"])
@@ -104,3 +117,31 @@ def stamp(doc, label):
         y = page.rect.height - 20 if number else page.rect.height / 2
         page.insert_text(pdf.Point(x, y) * page.derotation_matrix, text, fontsize=size,
                          rotate=page.rotation, fill_opacity=1 if number else .28)
+
+
+def export_pdf(docs, job, tool, value, fields):
+    doc = docs[0]
+    action = job["action"]
+    save = {}
+    if action == "compose":
+        doc = compose(docs, job["pages"])
+    elif action == "forms":
+        fill(doc, fields)
+    elif action == "flatten":
+        doc.bake()
+    elif action == "protect":
+        if not value:
+            raise ValueError("Enter a password.")
+        save.update(encryption=pdf.PDF_ENCRYPT_AES_256, user_pw=value, owner_pw=value)
+    elif action == "clean":
+        doc.set_metadata({})
+        doc.del_xml_metadata()
+    elif action == "compress":
+        if value != "Lossless":
+            doc.rewrite_images(dpi_threshold=180, dpi_target=150, quality=82)
+    elif action == "stamp":
+        stamp(doc, None if tool == "number" else value)
+    elif action not in ("unlock", "ocr"):
+        raise ValueError("Unsupported PDF action.")
+
+    return doc.tobytes(garbage=4, deflate=True, use_objstms=1, **save)

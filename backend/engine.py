@@ -3,8 +3,6 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-import pymupdf as pdf
-
 from . import converters, mupdf
 from .workflow import plan, TOOLS
 
@@ -30,8 +28,7 @@ def execute(tool: str, files: list[bytes], *, value="", fields=None) -> Output |
         if job["action"] == "office":
             with tempfile.TemporaryDirectory() as tmp:
                 return Output(converters.office(files[0], Path(tmp)), job["format"])
-        doc = mupdf.images(files, job["pages"])
-        return Output(doc.tobytes(deflate=True), job["format"])
+        return Output(mupdf.images(files, job["pages"]), job["format"])
 
     doc = mupdf.open_pdf(files[0], value if tool == "unlock" else None)
     if tool == "preview":
@@ -55,39 +52,16 @@ def execute(tool: str, files: list[bytes], *, value="", fields=None) -> Output |
     job = plan(request)
 
     action = job["action"]
-    save = {}
     if action == "word":
         with tempfile.TemporaryDirectory() as tmp:
             return Output(converters.word(doc, value, Path(tmp)), job["format"])
     if action == "text":
-        text = "\n".join(page.get_text(sort=True) for page in doc)
-        return Output(text.encode(), job["format"])
+        return Output(mupdf.extract_text(doc), job["format"])
     if action in ("raster", "split"):
         return Output(mupdf.per_page(doc, job), "zip" if job["archive"] else job["format"])
-    if action == "compose":
-        doc = mupdf.compose(docs, job["pages"])
-    elif action == "forms":
-        mupdf.fill(doc, fields)
-    elif action == "flatten":
-        doc.bake()
-    elif action == "protect":
-        if not value:
-            raise ValueError("Enter a password.")
-        save.update(encryption=pdf.PDF_ENCRYPT_AES_256, user_pw=value, owner_pw=value)
-    elif action == "clean":
-        doc.set_metadata({})
-        doc.del_xml_metadata()
-    elif action == "compress":
-        if value != "Lossless":
-            doc.rewrite_images(dpi_threshold=180, dpi_target=150, quality=82)
-    elif action == "stamp":
-        mupdf.stamp(doc, None if tool == "number" else value)
-    elif action == "ocr":
-        doc = converters.ocr(doc, job["dpi"])
-    elif action != "unlock":
-        raise UnknownTool(tool)
-
-    data = doc.tobytes(garbage=4, deflate=True, use_objstms=1, **save)
+    if action == "ocr":
+        docs = [converters.ocr(doc, job["dpi"])]
+    data = mupdf.export_pdf(docs, job, tool, value, fields)
     if action == "compress" and len(files[0]) <= len(data):
         data = files[0]
     return Output(data, job["format"])
