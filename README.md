@@ -2,11 +2,15 @@
 <h1 align="center">Paperwork</h1>
 <p align="center"><strong>19 PDF tools on your own computer</strong><br>
 Merge scans, fill forms and convert documents without sending them to a conversion service.</p>
-<p align="center"><a href="https://github.com/santiagoflores97/tools/releases/latest"><strong>Download Paperwork</strong></a> · <a href="#first-launch">First launch</a> · <a href="docs/guide.md">Detailed guide</a></p>
+<p align="center"><a href="https://github.com/santiagoflores97/tools/releases/latest"><strong>Download for desktop</strong></a> · <a href="#first-launch">First launch</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/guide.md">Detailed guide</a></p>
 
 ![Paperwork desktop toolbox with search, filters and PDF tools](docs/toolbox.png)
 
 ## Choose your download
+
+**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has ten workflows for organizing, converting and reading documents on device. [See the latest simulator checks](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+
+**Windows and macOS** · [Latest desktop release](https://github.com/santiagoflores97/tools/releases/latest)
 
 You only need one ZIP. The desktop builds include Python, so you can skip the terminal, Git and package installation.
 

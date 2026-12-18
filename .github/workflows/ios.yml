@@ -1,6 +1,12 @@
 name: iOS · build and test
 on:
   workflow_dispatch:
+    inputs:
+      family:
+        description: Simulator family
+        type: choice
+        options: [iPhone, iPad]
+        default: iPhone
   push:
     branches: [main, 'ios/**']
     paths: ['apps/ios/**', '.github/workflows/ios.yml']
@@ -13,7 +19,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   native:
-    runs-on: macos-15
+    runs-on: macos-26
+    env:
+      DEVICE_FAMILY: ${{ inputs.family || (github.ref_type == 'branch' && startsWith(github.ref_name, 'ios/') && 'iPad') || 'iPhone' }}
     timeout-minutes: 25
     defaults:
       run:

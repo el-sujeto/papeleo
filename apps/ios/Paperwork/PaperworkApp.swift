@@ -72,6 +72,14 @@ struct Toolbox: View {
     @State private var privacy = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var filteredTools: [Tool] {
+        Tool.allCases.filter {
+            search.isEmpty || $0.rawValue.localizedCaseInsensitiveContains(search)
+                || $0.detail.localizedCaseInsensitiveContains(search)
+                || ($0 == .ocr && "ocr".localizedCaseInsensitiveContains(search))
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -86,8 +94,11 @@ struct Toolbox: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.green)
                     }
+                    if filteredTools.isEmpty {
+                        ContentUnavailableView.search(text: search)
+                    }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 280 : 148), spacing: 12)], spacing: 12) {
-                        ForEach(Tool.allCases.filter { search.isEmpty || $0.rawValue.localizedCaseInsensitiveContains(search) || $0.detail.localizedCaseInsensitiveContains(search) }) { tool in
+                        ForEach(filteredTools) { tool in
                             NavigationLink(value: tool) {
                                 VStack(alignment: .leading, spacing: 9) {
                                     Image(systemName: tool.symbol)

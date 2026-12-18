@@ -7,3 +7,4 @@ Paperwork.spec
 apps/ios/*.xcodeproj/
 apps/ios/DerivedData/
 apps/ios/*.xcresult/
+apps/ios/Screenshots/

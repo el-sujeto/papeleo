@@ -41,7 +41,7 @@ private struct PageRow: View {
             .accessibilityLabel("Preview \(item.label)")
             Spacer()
             Button(action: rotate) {
-                Image(systemName: "rotate.right").frame(width: 40, height: 44)
+                Image(systemName: "rotate.right").frame(width: 44, height: 44)
             }.buttonStyle(.borderless).accessibilityLabel("Rotate \(item.label)")
         }
         .task(id: item.id) { thumbnail = await thumbnails.image(item) }
@@ -155,8 +155,8 @@ struct Editor: View {
         }
         .sheet(item: $preview) { page in
             NavigationStack {
-                Preview(page: page)
-                    .navigationTitle(page.label).navigationBarTitleDisplayMode(.inline)
+                Preview(page: page, pages: pages)
+                    .navigationTitle("Preview").navigationBarTitleDisplayMode(.inline)
                     .toolbar { Button("Done") { preview = nil } }
             }
         }
@@ -197,9 +197,17 @@ struct Editor: View {
 
 private struct Preview: UIViewRepresentable {
     let page: PageItem
+    let pages: [PageItem]
+
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
-        view.document = try? DocumentEngine.document([page])
+        view.document = try? DocumentEngine.document(pages)
+        view.displayMode = .singlePageContinuous
+        view.displayDirection = .vertical
+        if let position = pages.firstIndex(where: { $0.id == page.id }),
+           let initial = view.document?.page(at: position) {
+            view.go(to: initial)
+        }
         view.autoScales = true
         return view
     }

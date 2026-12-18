@@ -49,6 +49,28 @@ final class DocumentTests: XCTestCase {
         XCTAssertThrowsError(try DocumentEngine.export([], tool: .organize))
     }
 
+    func testImportFromFilesAndRotateFullCircle() throws {
+        let sample = try DocumentEngine.sample()
+        let input = try DocumentEngine.export(sample, tool: .organize)
+        defer { input.discard() }
+        var imported = try DocumentEngine.read(input.files[0], image: false)
+        XCTAssertEqual(imported.count, 3)
+        for _ in 0..<4 { imported[0].rotate() }
+        XCTAssertEqual(imported[0].turns, 0)
+        let output = try DocumentEngine.export([imported[0]], tool: .rotate)
+        defer { output.discard() }
+        let doc = try XCTUnwrap(PDFDocument(url: output.files[0]))
+        XCTAssertEqual(doc.pageCount, 1)
+        XCTAssertEqual(doc.page(at: 0)?.rotation, 0)
+        XCTAssertEqual(PDFDocument(url: input.files[0])?.pageCount, 3)
+    }
+
+    func testRejectOversizedImagesAndInvalidPhotos() throws {
+        let page = try XCTUnwrap(DocumentEngine.document(DocumentEngine.sample()).page(at: 0))
+        XCTAssertThrowsError(try DocumentEngine.render(page, dpi: 1200))
+        XCTAssertThrowsError(try DocumentEngine.imagePages(Data([0,1,2]), name: "broken.jpg"))
+    }
+
     func testText() throws {
         let output = try DocumentEngine.export(DocumentEngine.sample(), tool: .text)
         defer { output.discard() }
