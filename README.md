@@ -2,25 +2,25 @@
 <h1 align="center">Paperwork</h1>
 <p align="center"><strong>19 PDF tools on your own computer</strong><br>
 Merge scans, fill forms and convert documents without sending them to a conversion service.</p>
-<p align="center"><a href="https://github.com/santiagoflores97/tools/releases/latest"><strong>Download for desktop</strong></a> · <a href="#first-launch">First launch</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/guide.md">Detailed guide</a></p>
+<p align="center"><a href="https://github.com/santiagoflores97/tools/releases"><strong>Download for desktop</strong></a> · <a href="#first-launch">First launch</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/automation.md">CLI, batch and MCP</a> · <a href="docs/guide.md">Detailed guide</a></p>
 
 ![Paperwork desktop toolbox with search, filters and PDF tools](docs/toolbox.png)
 
 ## Choose your download
 
-**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has ten workflows for organizing, converting and reading documents on device. [See the latest simulator checks](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+**[Open GitHub Releases](https://github.com/santiagoflores97/tools/releases)** and expand **Assets**. Sign in with an account that has repository access. The v0.2.0 packages include the app and its automation tools. Pick one file and skip the developer source archives.
 
-**Windows and macOS** · [Latest desktop release](https://github.com/santiagoflores97/tools/releases/latest)
-
-You only need one ZIP. The desktop builds include Python, so you can skip the terminal, Git and package installation.
-
-| Computer | Download | After downloading |
+| Computer | Choose this file in v0.2.0 | Install |
 | --- | --- | --- |
-| Windows · Intel or AMD 64-bit | [Windows x64](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-Windows-x64.zip) | Right-click the ZIP, choose **Extract All**, then open **Paperwork.exe** inside the extracted folder. Keep the folder together. |
-| Mac · M-series chip | [Mac with Apple silicon](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Apple-Silicon.zip) | Double-click the ZIP, drag **Paperwork** to **Applications**, then open it. |
-| Mac · Intel processor | [Mac with Intel](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Intel.zip) | Double-click the ZIP, drag **Paperwork** to **Applications**, then open it. |
+| Windows 64-bit | `Paperwork-Windows-x64-Setup.exe` | Run Setup and open **Paperwork** from Start |
+| Mac with Apple silicon | `Paperwork-macOS-Apple-Silicon.dmg` | Open the image and drag **Paperwork** to **Applications** |
+| Intel Mac | `Paperwork-macOS-Intel.dmg` | Open the image and drag **Paperwork** to **Applications** |
 
-**Which Mac?** Open the Apple menu → **About This Mac**. Look for an Apple chip or an Intel processor. If you land on the release page, expand **Assets** and choose the matching Paperwork ZIP. The automatic *Source code* downloads are for developers.
+**Which Mac?** Open the Apple menu → **About This Mac**. Look for an Apple chip or an Intel processor.
+
+**Portable ZIPs** · [Windows x64](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-Windows-x64.zip) · [Mac with Apple silicon](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Apple-Silicon.zip) · [Intel Mac](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Intel.zip). These links follow the latest published release. Extract the entire ZIP and open **Paperwork** inside. Keep the folder together.
+
+**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
 
 ## First launch
 
@@ -29,7 +29,9 @@ You only need one ZIP. The desktop builds include Python, so you can skip the te
 3. **Save the result.** The button at the bottom downloads a new file through your browser. Check your Downloads folder and keep the original.
 4. **Select Quit** in the top bar when finished. If you close the tab instead, the app exits after about 30 minutes without a browser check-in. Reopen the app icon to start again.
 
-> **First-release security notice**
+To update from v0.2.0, use **Check for updates** at the bottom of the toolbox to compare the displayed version with GitHub. Quit the app and any automation processes. Run the new installer or replace the Mac app. Paperwork makes no background update requests.
+
+> **Security notice**
 > These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. Checksums are included with the release.
 
 ## What you can do
@@ -47,8 +49,20 @@ You only need one ZIP. The desktop builds include Python, so you can skip the te
 
 <img src="docs/organize.png" width="390" alt="The three pages of Atlas.pdf rearranged to 2, 1, 3">
 
-Thumbnails are available for up to 100 pages. For longer documents, use page numbers and ranges.
+<img src="docs/merge.png" width="390" alt="Merge PDF with a thumbnail for each input">
+
+See a cover thumbnail for each PDF and a preview for each page. Longer lists show 48 items at a time. Use page ranges to jump across a long document.
 </details>
+
+### Preview a watermark
+
+Open **Watermark PDF**, choose a document and step through the preview. Change the text, color, opacity, angle, size and position. Reset restores a centered **Draft** at 30% opacity and a 30° angle. Save to apply it to every page.
+
+![Live watermark preview on the second page of an example document](docs/watermark.png)
+
+### Automate repetitive work
+
+The v0.2.0 downloads include a console launcher. Run all 19 operations in a terminal, chain them in a JSON batch, or connect an MCP client to a dedicated local folder. [See the automation guide and ready-to-copy configuration](docs/automation.md).
 
 ### Getting better conversions
 
@@ -78,3 +92,7 @@ Windows, macOS, iOS, iPadOS and the [browser app](apps/web/) share a local workf
 [Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/tools/releases) · [Report a problem](https://github.com/santiagoflores97/tools/issues)
 
 If reporting a problem, include your OS, Paperwork version and the tool you used. Leave private documents out of the report.
+
+---
+
+Made by **el sujeto**

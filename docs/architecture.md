@@ -5,6 +5,8 @@ Every app bundles [the same workflow module](../core/PaperworkCore.js). A local 
 | Concern | Where to make the change |
 | --- | --- |
 | Operation IDs, page order, rotations, output selection, validation and common render settings | [Portable core](../core/PaperworkCore.js) and [examples](../core/cases.json) |
+| CLI, JSON manifests and MCP | [Job schema and file policy](../automation/paperwork/jobs.py), [console](../automation/paperwork/cli.py) and [stdio server](../automation/paperwork/agent.py) |
+| Shared desktop and web controls | [Watermark editor](../static/watermark.js) and [thumbnail queue](../static/thumbnails.js) |
 | Desktop transport, browser controls and startup | [Flask routes](../app.py), [UI](../static/), [packaging](../packaging/) |
 | Desktop job execution | [Python API](../backend/engine.py), [QuickJS bridge](../backend/workflow.py), [PyMuPDF](../backend/mupdf.py) and [converters](../backend/converters.py) |
 | iOS and iPadOS | [JavaScriptCore bridge](../apps/ios/Paperwork/Workflow.swift), [PDFKit and Vision](../apps/ios/Paperwork/DocumentEngine.swift), SwiftUI for controls and sharing |
@@ -34,6 +36,10 @@ The version 1 plan asks for a PDF composition. It emits the pages in selection o
 - Per-page outputs use names like `page-0001.png`. Desktop and web use the archive flag for ZIP downloads. Apple’s share sheet accepts several files directly.
 - Python and Swift call `planJSON` and check the returned version. Change the version for an incompatible contract and update the bridges and fixtures together.
 
+The core also validates watermark settings and calculates placement inside the visible rotated crop box. Each adapter measures its font locally. Desktop and native code pass per-page metrics for planning. The browser uses the same placement function with pdf-lib. Preview and export share the drawing path.
+
+The two JavaScript interfaces share one thumbnail queue. It renders a single job at a time, keeps 64 recent images and releases the list on close. Desktop fetches covers or up to 12 pages per loopback request. The browser app releases each merge reader after its cover. SwiftUI uses a bounded thumbnail cache and keeps only the current preview document open in its thumbnail actor.
+
 ## What stays in each adapter
 
 The supported tools depend on the libraries bundled with the app. A new rule applies to every adapter using that operation. A new PDF primitive still needs a compatible implementation in each engine that offers it.
@@ -41,6 +47,7 @@ The supported tools depend on the libraries bundled with the app. A new rule app
 | Capability | Windows and macOS | iPhone and iPad | Browser |
 | --- | --- | --- | --- |
 | Organize, merge, rotate, split, images, text | PyMuPDF and Pillow | PDFKit and Image I/O | pdf-lib and PDF.js |
+| Watermarks | PyMuPDF | PDFKit and UIKit | pdf-lib and PDF.js |
 | Compression | Lossless or resample embedded images | Rebuild scans | Rebuild scans |
 | OCR | Searchable PDF via Tesseract | Text via Vision | Unavailable |
 | Word | Editable or page images, DOCX import via LibreOffice | Unavailable | Text-only DOCX export |

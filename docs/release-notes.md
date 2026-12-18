@@ -1,27 +1,26 @@
-## Paperwork · The first desktop release
+## Paperwork 0.2 · Preview your watermark
 
-Open your PDFs on your own computer. Paperwork includes **19 tools** and opens in your default browser. The desktop downloads include Python and the local web server.
+Choose a file under **Assets**. Each installer includes the desktop app, command line, batch runner and optional local MCP server. No Python or Node setup is needed.
 
-### Pick one file under Assets
-
-| Your computer | File | Getting started |
+| Computer | Download | Install |
 | --- | --- | --- |
-| Windows x64 | `Paperwork-Windows-x64.zip` | Choose **Extract All** and open **Paperwork.exe**. Leave its folder intact. |
-| Mac with an M-series chip | `Paperwork-macOS-Apple-Silicon.zip` | Unzip, move **Paperwork** to **Applications**, and open it. |
-| Intel Mac | `Paperwork-macOS-Intel.zip` | Unzip, move **Paperwork** to **Applications**, and open it. |
+| Windows x64 | `Paperwork-Windows-x64-Setup.exe` | Run the installer and open Paperwork from Start |
+| Mac with Apple silicon | `Paperwork-macOS-Apple-Silicon.dmg` | Open the image and drag Paperwork to Applications |
+| Intel Mac | `Paperwork-macOS-Intel.dmg` | Open the image and drag Paperwork to Applications |
 
-On a Mac, check **Apple menu → About This Mac** to identify your chip. Skip the two *Source code* archives unless you plan to build the app.
+Prefer a portable copy? Choose the matching ZIP and extract the entire folder. To update, quit Paperwork and its automation processes first. Run the new installer or replace the Mac app. The ZIPs and installers have SHA-256 checksums in `SHA256SUMS.txt`.
 
-### Try it
+### What's new
 
-- Choose **Organize PDF**, drop in a document and drag the pages into order. Save a new copy with the button at the bottom.
-- Convert a PDF to editable Word text, or preserve the layout with page images. Complex layouts can change during editable conversion.
-- Click **Quit** to stop Paperwork. The browser address beginning with `127.0.0.1` belongs to your computer.
+- **Watermark PDF** shows your actual document. Try a color, change the angle and opacity, adjust the size and position, then step through pages before saving. Reset restores the defaults.
+- **Small previews** show the first page of each input in Merge PDF and individual pages in Organize PDF. Longer documents load thumbnails in small groups.
+- **Automation** supports all 19 desktop workflows from the command line and JSON batches. Local MCP clients can run 15 folder-restricted operations. [See commands and client setup](https://github.com/santiagoflores97/tools/blob/v0.2.0/docs/automation.md).
+- **Local processing** uses the same page and export rules across desktop, browser and native Apple builds. No network connection is required to edit PDFs. The update link opens GitHub only when selected.
 
-### Before you open it
+### Before installing
 
-- **17 tools are self-contained.** Word to PDF needs [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/). OCR needs [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) with English data.
-- **No verified publisher signature or Apple notarization.** Your OS may warn or block launch. Only open builds you trust. See [Apple’s guidance](https://support.apple.com/en-us/102445). The included SHA256SUMS.txt lists the hashes of all three ZIPs.
-- Keep your originals. PDF edits can invalidate signatures. The request limit is 200 MiB including form data.
+The builds have no verified publisher signature or Apple notarization. Your operating system may warn or block launch. Use only a trusted download and keep system protections enabled. OCR requires Tesseract with English data. Word to PDF requires LibreOffice. Keep originals, since editing can invalidate digital signatures. This desktop release has no iOS installer.
 
-[View screenshots and the user guide](https://github.com/santiagoflores97/tools#readme)
+[User guide](https://github.com/santiagoflores97/tools/blob/v0.2.0/docs/guide.md) · [Report a problem](https://github.com/santiagoflores97/tools/issues)
+
+*Made by el sujeto*

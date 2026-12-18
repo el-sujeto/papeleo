@@ -2,7 +2,7 @@
 
 Native SwiftUI app for iOS and iPadOS 17 or later. Uses PDFKit, PhotosPicker, Image I/O and Vision. The app contains no web view, analytics, account requirement or network client.
 
-**Development build.** The desktop ZIPs in GitHub Releases run on Windows and Mac. The iOS app currently builds in GitHub Actions. Installing it on a physical iPhone requires Apple signing. There is no TestFlight invitation yet.
+**Development build.** The desktop installers and ZIPs in GitHub Releases run on Windows and Mac. The iOS app currently builds in GitHub Actions. Installing it on a physical iPhone requires Apple signing. There is no TestFlight invitation yet.
 
 ## On the iPhone simulator
 
@@ -26,7 +26,10 @@ Native SwiftUI app for iOS and iPadOS 17 or later. Uses PDFKit, PhotosPicker, Im
 | Images to PDF | One document, one page per image |
 | PDF to PNG or JPEG | One image per page at 96, 150 or 300 DPI |
 | Extract text, recognize text | UTF-8 text file |
+| Watermark PDF | Choose color, opacity, angle, size and position with a live page preview |
 | Compress scans | Flattened 120 DPI PDF if the result is smaller |
+
+To try a watermark, open **Watermark PDF** and choose **Try sample PDF**. Step through pages, adjust the sliders and share a new PDF. Tapping the page list shows the unmarked original. Export redraws the PDF, which may flatten interactive fields and remove links.
 
 Use the [desktop version](../../README.md) for Word conversion, passwords, form editing and other desktop-only operations.
 
@@ -49,3 +52,9 @@ With a Mac and Xcode, install XcodeGen, install an iOS Simulator runtime, then r
 ## Before the first TestFlight build
 
 The proposed bundle ID is `com.santiagoflores97.paperwork.ios`. Confirm it is available with the intended Apple Developer team. Register the app in App Store Connect and configure distribution signing through a protected CI environment. Keep certificates, provisioning profiles and App Store Connect credentials out of the repository. Validate Files, Photos, Vision, share sheet behavior and large documents on physical devices before release. Review privacy declarations and current App Store submission requirements.
+
+### Release archive
+
+The hosted Mac also runs `./archive.sh preflight` to build an unsigned Release archive and check that its executable, icon assets and shared workflow are present. On a protected Mac runner configured with Xcode signing access, set `APPLE_TEAM_ID` and a unique numeric `BUILD_NUMBER`, then run `./archive.sh signed`. This exports a signed IPA to `build/TestFlight/` for review. Upload to App Store Connect is a separate step. Keep signing credentials in the protected environment.
+
+Made by **el sujeto**
