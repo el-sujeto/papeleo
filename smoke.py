@@ -1,3 +1,4 @@
+from contextlib import closing
 from app import app,pdf,io,zipfile
 
 import os
@@ -9,7 +10,7 @@ from werkzeug.test import EnvironBuilder
 class DesktopClient:
     def post(self, path, headers, data):
         conn = HTTPConnection('127.0.0.1', 18765, timeout=150)
-        with EnvironBuilder(path, method='POST', data=data) as builder:
+        with closing(EnvironBuilder(path, method='POST', data=data)) as builder:
             env = builder.get_environ()
             conn.request('POST', path, env['wsgi.input'].read(),
                          {**headers, 'Content-Type': env['CONTENT_TYPE']})
