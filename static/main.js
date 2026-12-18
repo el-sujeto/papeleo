@@ -107,27 +107,39 @@ function openTool(tool){
   if(tool[1]===5)input.type='password'
   $('#settings').append(label)
  }
- function list(){
-  $('#files').replaceChildren()
-  files.forEach((file,i)=>{
+ const thumbs=thumbnailList(async(file,page)=>{
+  const response=await request('preview',[file],op==='order'?12:1,{},page)
+  return (await response.json()).previews.map(src=>'data:image/png;base64,'+src)
+ })
+ dialog.addEventListener('close',thumbs.close,{once:true})
+ function list(focus=0){
+  const target=$('#files'), scroll=target.scrollTop
+  target.replaceChildren()
+  thumbs.reset()
+  const {start,end}=orderWindow(target,files.length,focus,list)
+  files.slice(start,end).forEach((file,j)=>{
+   const i=j+start
    const row=document.createElement('div'),title=document.createElement('span')
    row.className='row'
    title.textContent=file.name
+   if(pick.multiple)row.append(thumbs.add(file,0,op==='images'))
    row.append(title)
    if(pick.multiple)for(const [symbol,delta] of [['↑',-1],['↓',1],['×',0]]){
     const button=document.createElement('button')
     button.type='button'
     button.textContent=symbol
+    button.setAttribute('aria-label',(delta===0?'Remove':delta===1?'Move later':'Move earlier')+' '+file.name)
     button.disabled=!files[i+delta]
     button.onclick=()=>{
      const [item]=files.splice(i,1)
      if(delta)files.splice(i+delta,0,item)
-     list()
+     list(i+delta)
     }
     row.append(button)
    }
    $('#files').append(row)
   })
+  target.scrollTop=scroll
   go.disabled=files.length<(PaperworkCore.tools[op].minimum||1)
  }
  async function choose(incoming){
@@ -142,11 +154,12 @@ function openTool(tool){
   $('#fields').replaceChildren()
   go.disabled=true
   try{
-   const info=await (await request(op==='order'?'preview':'inspect',files)).json()
+   const info=await (op==='order'?await request('preview',files,12,{},0):await request('inspect',files)).json()
    if(id!==generation)return
    if(op==='order'){
     option.value='1-'+info.count
-    if(info.previews.length)pageEditor(info.previews,option)
+    thumbs.seed(files[0],info.previews.map(src=>'data:image/png;base64,'+src))
+    pageEditor(files[0],info.count,option,thumbs)
    }
    else{
     if(!info.fields.length)throw Error('No supported interactive fields found.')
@@ -185,28 +198,29 @@ function openTool(tool){
  dialog.showModal()
 }
 
-function pageEditor(previews,option){
+function pageEditor(file,count,option,thumbs){
  const grid=document.createElement('div')
  grid.className='pages'
  $('#fields').append(grid)
- function redraw(){
+ function redraw(focus=0){
+  const scroll=grid.scrollTop
   grid.replaceChildren()
+  thumbs.reset()
   let order
   try{
-   order=PaperworkCore.parseRange(option.value,previews.length).map(p=>p.index+1)
+   order=PaperworkCore.parseRange(option.value,count).map(p=>p.index+1)
   }catch{return}
-  if(order.length>200)return
+  const {start,end}=orderWindow(grid,order.length,focus,redraw)
   function change(from,to){
    const [page]=order.splice(from,1)
    if(to!==null)order.splice(to,0,page)
    option.value=order.join(',')
-   redraw()
+   redraw(to??from)
   }
-  order.forEach((page,i)=>{
+  order.slice(start,end).forEach((page,j)=>{
+   const i=j+start
    const tile=document.createElement('div')
-   const img=new Image()
-   img.src='data:image/png;base64,'+previews[page-1]
-   img.alt='Page '+page
+   const img=thumbs.add(file,page-1)
    tile.append(img,'Page '+page,document.createElement('br'))
    tile.draggable=true
    tile.ondragstart=e=>e.dataTransfer.setData('application/x-page',String(i))
@@ -221,14 +235,15 @@ function pageEditor(previews,option){
     button.type='button'
     button.textContent=text
     button.title=title
-    button.disabled=position<0||position>=order.length||order.length===1
+    button.disabled=order.length===1||(position!==null&&(position<0||position>=order.length))
     button.onclick=()=>change(i,position)
     tile.append(button)
    }
    grid.append(tile)
   })
+  grid.scrollTop=scroll
  }
- option.oninput=redraw
+ option.oninput=()=>redraw()
  redraw()
 }
 

@@ -131,3 +131,31 @@ async function renderOutput(op, file, value, progress) {
     await source.destroy()
   }
 }
+
+// Page sorting reuses one reader. A merge releases each input after its cover.
+function browserThumbnails(operation) {
+  let source, previous
+  async function release() {
+    const current = source
+    source = previous = null
+    if (current) await current.destroy()
+  }
+  return thumbnailList(async (file, index) => {
+    if (file !== previous) {
+      await release()
+      source = await reader(file)
+      previous = file
+    }
+    let page, canvas
+    try {
+      page = await source.getPage(index + 1)
+      const size = page.getViewport({ scale: 1 })
+      canvas = await draw(page, 72 * 144 / Math.max(size.width, size.height))
+      return [canvas.toDataURL('image/png')]
+    } finally {
+      if (canvas) canvas.width = canvas.height = 0
+      page?.cleanup()
+      if (operation !== 'order') await release()
+    }
+  }, release)
+}

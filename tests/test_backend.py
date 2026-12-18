@@ -85,3 +85,17 @@ class BackendTests(unittest.TestCase):
                              page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes())
         with self.assertRaises(ValueError):
             execute("watermark", [self.source], value="test", watermark={"opacity": 101})
+
+    def test_preview_large_document_in_small_windows(self):
+        doc = pdf.open()
+        for i in range(125):
+            doc.new_page(width=200, height=300).insert_text((10, 30), str(i))
+        source = doc.tobytes()
+        cover = execute("preview", [source], preview_page=0)
+        self.assertEqual(cover["count"], 125)
+        self.assertEqual(len(cover["previews"]), 1)
+        last = execute("preview", [source], preview_page=122, preview_limit=12)
+        self.assertEqual(len(last["previews"]), 3)
+        self.assertNotEqual(last["previews"][0], cover["previews"][0])
+        with self.assertRaises(ValueError):
+            execute("preview", [source], preview_page=0, preview_limit=100)

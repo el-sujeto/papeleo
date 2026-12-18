@@ -246,15 +246,21 @@ function openTool(tool) {
     label.append(input)
     $('#settings').append(label)
   }
-  function showOrder() {
+  const thumbs = browserThumbnails(op)
+  dialog.addEventListener('close', thumbs.close, { once: true })
+  function showOrder(focus = 0) {
     const target = $('#fields')
+    const scroll = target.scrollTop
     target.className = 'pages'
     target.replaceChildren()
-    order.forEach((n, i) => {
+    thumbs.reset()
+    const {start, end} = orderWindow(target, order.length, focus, showOrder)
+    order.slice(start, end).forEach((n, j) => {
+      const i = start + j
       const row = document.createElement('div')
       const title = document.createElement('span')
       title.textContent = multiple ? files[n].name : 'Page ' + (n + 1)
-      row.append(title)
+      row.append(thumbs.add(files[multiple ? n : 0], multiple ? 0 : n, op === 'images'), title)
       for (const [text, change] of [
         ['Up', -1],
         ['Down', 1],
@@ -273,12 +279,13 @@ function openTool(tool) {
           clear()
           order.splice(i, 1)
           if (change) order.splice(i + change, 0, n)
-          showOrder()
+          showOrder(i + change)
         }
         row.append(action)
       }
       target.append(row)
     })
+    target.scrollTop = scroll
     go.disabled = order.length < (rule.minimum || 1)
     if (go.disabled) statusLine.textContent = 'Select another PDF to merge.'
   }

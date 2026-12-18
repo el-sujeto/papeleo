@@ -4,11 +4,22 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 private actor Thumbnails {
-    private var sources: [UUID: PDFDocument] = [:]
+    private var current: (id: UUID, document: PDFDocument)?
+    private let cache = NSCache<NSUUID, UIImage>()
+
+    init() { cache.countLimit = 64 }
+
     func image(_ item: PageItem) -> UIImage? {
-        if sources[item.source.id] == nil { sources[item.source.id] = try? DocumentEngine.load(item.source) }
-        guard let page = sources[item.source.id]?.page(at: item.index) else { return nil }
-        return page.thumbnail(of: CGSize(width: 64, height: 82), for: .cropBox)
+        guard !Task.isCancelled else { return nil }
+        if let image = cache.object(forKey: item.id as NSUUID) { return image }
+        if current?.id != item.source.id {
+            guard let doc = try? DocumentEngine.load(item.source) else { return nil }
+            current = (item.source.id, doc)
+        }
+        guard !Task.isCancelled, let page = current?.document.page(at: item.index) else { return nil }
+        let image = page.thumbnail(of: CGSize(width: 64, height: 82), for: .cropBox)
+        cache.setObject(image, forKey: item.id as NSUUID)
+        return image
     }
 }
 
@@ -44,7 +55,11 @@ private struct PageRow: View {
                 Image(systemName: "rotate.right").frame(width: 44, height: 44)
             }.buttonStyle(.borderless).accessibilityLabel("Rotate \(item.label)")
         }
-        .task(id: item.id) { thumbnail = await thumbnails.image(item) }
+        .task(id: item.id) {
+            let image = await thumbnails.image(item)
+            if !Task.isCancelled { thumbnail = image }
+        }
+        .onDisappear { thumbnail = nil }
     }
 }
 

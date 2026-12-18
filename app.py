@@ -38,6 +38,9 @@ def run(op):
     try:
         fields = json.loads(request.form.get('fields') or '{}') if op == 'forms' else {}
         options = {}
+        if op == "preview" and "page" in request.form:
+            options["preview_page"] = int(request.form["page"])
+            options["preview_limit"] = int(request.form.get("value") or 1)
         if op == "watermark":
             options["watermark"] = json.loads(request.form.get("fields") or "{}")
             if "page" in request.form:

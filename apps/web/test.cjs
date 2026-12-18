@@ -72,3 +72,38 @@ test('stamp selected colors and angles on actual source pages', async () => {
   await assert.rejects(scope.produce('watermark', [file], [], 'Bad', null, null,
     { ...style, opacity: 200 }), /opacity/)
 })
+
+test('thumbnails follow their files, reuse cache and skip offscreen rows', async () => {
+  let observe
+  scope.IntersectionObserver = class {
+    constructor(callback) { observe = callback }
+    observe() {}
+    disconnect() {}
+  }
+  scope.Image = class {
+    isConnected = true
+    hasAttribute() { return Boolean(this.src) }
+    removeAttribute() { this.src = '' }
+  }
+  const calls = []
+  const thumbs = scope.thumbnailList(async (file, page) => {
+    calls.push([file, page])
+    return [file.name + '-' + page]
+  })
+  const a = {name: 'atlas'}, b = {name: 'forest'}
+  const visible = target => ({target, isIntersecting: true})
+  const cover = thumbs.add(a), hidden = thumbs.add(b), second = thumbs.add(a, 1)
+  observe([visible(cover), visible(second), {target: hidden, isIntersecting: false}])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(cover.src, 'atlas-0')
+  assert.equal(second.src, 'atlas-1')
+  assert.equal(calls.length, 2)
+  thumbs.reset()
+  const moved = thumbs.add(a, 1)
+  observe([visible(moved), visible(hidden)])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(moved.src, 'atlas-1')
+  assert.equal(hidden.src, 'forest-0')
+  assert.equal(calls.length, 3)
+  thumbs.close()
+})

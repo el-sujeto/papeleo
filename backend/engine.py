@@ -17,7 +17,7 @@ class Output:
     extension: str
 
 
-def execute(tool: str, files: list[bytes], *, value="", fields=None, watermark=None, preview_page=None) -> Output | dict:
+def execute(tool: str, files: list[bytes], *, value="", fields=None, watermark=None, preview_page=None, preview_limit=1) -> Output | dict:
     if tool not in TOOLS and tool not in ("inspect", "preview"):
         raise UnknownTool(tool)
     if not files:
@@ -32,7 +32,7 @@ def execute(tool: str, files: list[bytes], *, value="", fields=None, watermark=N
 
     doc = mupdf.open_pdf(files[0], value if tool == "unlock" else None)
     if tool == "preview":
-        return mupdf.preview(doc)
+        return mupdf.preview(doc, preview_page, preview_limit)
     if tool == "inspect":
         return mupdf.inspect(doc)
 

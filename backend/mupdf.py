@@ -16,13 +16,18 @@ def open_pdf(data, password=None):
     return doc
 
 
-def preview(doc):
+def preview(doc, start=None, limit=1):
+    if start is None:
+        # Keep the original API for clients that request the full thumbnail grid.
+        start, limit = 0, len(doc) if len(doc) <= 100 else 0
+    elif not (0 <= start < len(doc) and 1 <= limit <= 12):
+        raise ValueError("Invalid preview window.")
     previews = []
-    if len(doc) <= 100:
-        for page in doc:
-            scale = 180 / max(page.rect.width, page.rect.height)
-            image = page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes()
-            previews.append(base64.b64encode(image).decode())
+    for i in range(start, min(start + limit, len(doc))):
+        page = doc[i]
+        scale = 144 / max(page.rect.width, page.rect.height)
+        image = page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes()
+        previews.append(base64.b64encode(image).decode())
     return dict(count=len(doc), previews=previews)
 
 
