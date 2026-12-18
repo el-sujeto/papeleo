@@ -32,7 +32,9 @@ Use the [desktop version](../../README.md) for Word conversion, passwords, form 
 
 ## Develop without a Mac
 
-The [iOS workflow](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml) runs on a GitHub-hosted Mac. Push changes under `apps/ios/` to an `ios/` branch, open a pull request, or select **Run workflow**. The build generates the Xcode project, compiles for a generic physical device without signing, boots an installed iPhone or iPad simulator and runs unit and UI tests. Manual runs let you choose the device family. Open **Artifacts → Paperwork-iOS-tests** on the run page for screenshots and the Xcode result bundle. Artifacts expire after seven days. The bundle contains test results, not an installable app.
+The [iOS workflow](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml) runs on a GitHub-hosted Mac. Push changes under `apps/ios/` or `core/` to an `ios/` branch, open a pull request, or select **Run workflow**. The build generates the Xcode project, compiles for a generic physical device without signing, boots an installed iPhone or iPad simulator and runs unit and UI tests. Manual runs let you choose the device family. Open **Artifacts → Paperwork-iOS-tests** on the run page for screenshots and the Xcode result bundle. Artifacts expire after seven days. The bundle contains test results, not an installable app.
+
+Use a checkout of the full repository. XcodeGen includes the [shared planner](../../docs/architecture.md) as an app resource and its examples in the test bundle. Apple’s JavaScriptCore executes the bundled planner locally. No Node installation is required to build the app.
 
 With a Mac and Xcode, install XcodeGen, install an iOS Simulator runtime, then run `./check.sh` from this folder. Use `DEVICE_FAMILY=iPad ./check.sh` for the tablet checks. To develop interactively, run `xcodegen generate`, open `Paperwork.xcodeproj`, select an iPhone or iPad simulator and press Run. Project settings live in `project.yml`.
 

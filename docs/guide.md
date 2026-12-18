@@ -4,7 +4,7 @@ A single-user local PDF toolbox. Run this on the computer where your files live.
 
 ## Run from source
 
-Use Python 3.12. Install LibreOffice for DOCX import and Tesseract with English data for OCR. Paperwork checks PATH and common installation directories. On macOS, the LibreOffice executable is under /Applications/LibreOffice.app/Contents/MacOS. On Windows, look under C:\Program Files\LibreOffice\program.
+Use Python 3.12. After updating an existing checkout, reinstall the requirements to include QuickJS for the [shared workflow](architecture.md). Desktop users need no separate JavaScript installation. Install LibreOffice for DOCX import and Tesseract with English data for OCR. Paperwork checks PATH and common installation directories. On macOS, the LibreOffice executable is under /Applications/LibreOffice.app/Contents/MacOS. On Windows, look under C:\Program Files\LibreOffice\program.
 
 From the extracted folder on macOS or Linux:
 
@@ -40,7 +40,7 @@ Open http://127.0.0.1:8765 and keep the terminal open. Stop with Ctrl+C. For sub
 
 Installation downloads dependencies. The interface uses local assets and posts to the loopback server only. No account, analytics, remote conversion API or document database. Keep the server on loopback. Other local processes can reach it. Temporary uploads and conversion files can touch disk. Normal cleanup is not secure erasure. Downloads remain on disk. Use trusted files and up-to-date software. External converters are not sandboxed and documents may contain external references. Disconnect networking for strict offline use.
 
-Jobs run one at a time with a 200 MiB request cap. Large or high-DPI conversions can consume much more RAM. Closing the dialog discards the result but does not stop a running job.
+Jobs run one at a time with a 200 MiB request cap and a limit of 10,000 selected pages per job. Large or high-DPI conversions can consume much more RAM. Closing the dialog discards the result but does not stop a running job.
 
 Review dependency licenses before distribution, including PyMuPDF's AGPL/commercial licensing.
 

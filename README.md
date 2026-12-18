@@ -71,6 +71,10 @@ Paperwork serves its interface on loopback only. No account, telemetry or cloud 
 
 Allow up to 200 MiB per request, including form data. Large scans can use considerable memory. Editing can invalidate digital signatures. Clearing metadata does not redact sensitive content.
 
+## Development
+
+Windows, macOS, iOS, iPadOS and the [browser app](apps/web/) share a local workflow for page selection, rotation and exports. Each build bundles the core and its own PDF libraries. [See the architecture, platform differences and tests](docs/architecture.md).
+
 [Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/tools/releases) · [Report a problem](https://github.com/santiagoflores97/tools/issues)
 
 If reporting a problem, include your OS, Paperwork version and the tool you used. Leave private documents out of the report.
