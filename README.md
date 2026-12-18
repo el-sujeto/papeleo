@@ -8,7 +8,7 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 
 ## Choose your download
 
-**[Open GitHub Releases](https://github.com/santiagoflores97/tools/releases)** and expand **Assets**. Sign in with an account that has repository access. The v0.2.1 packages include the app and its automation tools. Pick one file and skip the developer source archives.
+**[Open GitHub Releases](https://github.com/santiagoflores97/tools/releases)** and expand **Assets**. Sign in with an account that has repository access. The v0.2.1 packages include the app and its automation tools. Until the draft is published, only repository collaborators with push access can see it. Pick one file and skip the developer source archives.
 
 | Computer | Choose this file in v0.2.1 | Install |
 | --- | --- | --- |
@@ -21,6 +21,14 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 **Portable ZIPs** · [Windows x64](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-Windows-x64.zip) · [Mac with Apple silicon](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Apple-Silicon.zip) · [Intel Mac](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Intel.zip). These links follow the latest published release. Extract the entire ZIP and open **Paperwork** inside. Keep the folder together.
 
 **iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+
+<details>
+<summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
+
+<img src="docs/ios/Watermark.png" width="27%" alt="Watermark editor in the iPhone 17 Pro simulator">
+<img src="docs/ios/iPad-Watermark.png" width="62%" alt="The iPad simulator showing a live Draft stamp, page selector and thumbnail list">
+
+</details>
 
 ## First launch
 

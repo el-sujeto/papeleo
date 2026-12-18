@@ -84,6 +84,12 @@ jobs:
           hdiutil attach -nobrowse -readonly -mountpoint "$PWD/build/mounted" "$image"
           test -L build/mounted/Applications
           codesign --verify --deep --strict build/mounted/Paperwork.app
+          # macOS occasionally holds the verified volume open after codesign exits.
+          # Retry ejection only. Never skip image or signature checks.
+          for delay in 1 2 4 8; do
+            if hdiutil detach "$PWD/build/mounted"; then exit 0; fi
+            sleep "$delay"
+          done
           hdiutil detach "$PWD/build/mounted"
       - uses: actions/upload-artifact@v6
         with:
