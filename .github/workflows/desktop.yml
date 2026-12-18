@@ -5,6 +5,8 @@ on:
     paths:
       - '*.py'
       - 'packaging/**'
+      - 'backend/**'
+      - 'core/**'
       - 'static/**'
       - 'requirements.txt'
       - '.github/workflows/desktop.yml'

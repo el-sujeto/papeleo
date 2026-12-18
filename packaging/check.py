@@ -32,6 +32,7 @@ try:
         raise TimeoutError('Desktop app did not start')
     assert b'Paperwork' in check('/', 200)
     assert b'Organize PDF' in check('/static/main.js', 200)
+    assert check('/core.js', 200) == Path('core/PaperworkCore.js').read_bytes()
     check('/static/style.css', 200)
     check('/quit', 403, 'POST', False)
     check('/run/order', 403, 'POST', False)

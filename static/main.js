@@ -87,7 +87,7 @@ function openTool(tool){
  $('h2').textContent=name
  $('#desc').textContent=desc
  statusLine.textContent=''
- pick.multiple=['merge','images'].includes(op)
+ pick.multiple=!!PaperworkCore.tools[op].multiple
  pick.accept=op==='office'?'.docx':op==='images'?'.jpg,.jpeg,.png':'.pdf'
  $('#drop').firstChild.nodeValue='Choose '+pick.accept+' or drop here'
  go.textContent=name+' ↓'
@@ -121,7 +121,7 @@ function openTool(tool){
    }
    $('#files').append(row)
   })
-  go.disabled=files.length<(op==='merge'?2:1)
+  go.disabled=files.length<(PaperworkCore.tools[op].minimum||1)
  }
  async function choose(incoming){
   if(!incoming.length)return
@@ -183,12 +183,11 @@ function pageEditor(previews,option){
  $('#fields').append(grid)
  function redraw(){
   grid.replaceChildren()
-  const order=[]
-  for(const range of option.value.split(',')){
-   const [start,end=start]=range.split('-').map(Number)
-   if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||start>end||end>previews.length||order.length>200)return
-   for(let i=start;i<=end;i++)order.push(i)
-  }
+  let order
+  try{
+   order=PaperworkCore.parseRange(option.value,previews.length).map(p=>p.index+1)
+  }catch{return}
+  if(order.length>200)return
   function change(from,to){
    const [page]=order.splice(from,1)
    if(to!==null)order.splice(to,0,page)

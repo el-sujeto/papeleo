@@ -1,0 +1,106 @@
+"""PyMuPDF primitives. Document order, output names and render settings come from the plan."""
+import base64
+import io
+import zipfile
+
+import pymupdf as pdf
+from PIL import Image, ImageOps
+
+
+def open_pdf(data, password=None):
+    if not data:
+        raise ValueError("The selected PDF is empty.")
+    doc = pdf.open(stream=data, filetype="pdf")
+    if doc.needs_pass and (password is None or not doc.authenticate(password)):
+        raise ValueError("Use Unlock PDF with the correct password first.")
+    return doc
+
+
+def preview(doc):
+    previews = []
+    if len(doc) <= 100:
+        for page in doc:
+            scale = 180 / max(page.rect.width, page.rect.height)
+            image = page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes()
+            previews.append(base64.b64encode(image).decode())
+    return dict(count=len(doc), previews=previews)
+
+
+def inspect(doc):
+    fields = []
+    for page in doc:
+        for widget in page.widgets():
+            if widget.field_type in (2, 7, 3, 4):
+                fields.append(dict(id=widget.xref, name=widget.field_name, page=page.number + 1,
+                                   value=widget.field_value, check=widget.field_type == 2,
+                                   on=widget.on_state(), choices=widget.choice_values))
+    return dict(count=len(doc), fields=fields)
+
+
+def fill(doc, fields):
+    if not isinstance(fields, dict):
+        raise ValueError("Expected a mapping of form fields.")
+    for page in doc:
+        for widget in page.widgets():
+            if str(widget.xref) in fields:
+                widget.field_value = fields[str(widget.xref)]
+                widget.update()
+
+
+def images(files, pages):
+    doc = pdf.open()
+    for step in pages:
+        with Image.open(io.BytesIO(files[step["source"]])) as image:
+            img = ImageOps.exif_transpose(image)
+            data = io.BytesIO()
+            img.convert("RGBA").save(data, "PNG")
+            page = doc.new_page(width=img.width * .48, height=img.height * .48)
+            page.insert_image(page.rect, stream=data.getvalue())
+    return doc
+
+
+def compose(docs, steps):
+    # Keep whole documents intact where possible (bookmarks, forms and links).
+    # Merge requests include every source in document order, once.
+    doc = docs[0]
+    if len(docs) > 1:
+        for source in dict.fromkeys(step["source"] for step in steps):
+            if source:
+                doc.insert_pdf(docs[source])
+    elif len(steps) != len(doc) or any(i != s["index"] for i, s in enumerate(steps)):
+        doc.select([step["index"] for step in steps])
+    for page, step in zip(doc, steps, strict=True):
+        if step["rotation"] != page.rotation:
+            page.set_rotation(step["rotation"])
+    return doc
+
+
+def per_page(doc, job):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for step in job["pages"]:
+            i = step["index"]
+            if job["action"] == "split":
+                single = pdf.open()
+                single.insert_pdf(doc, from_page=i, to_page=i)
+                data = single.tobytes()
+            else:
+                pix = doc[i].get_pixmap(dpi=job["dpi"])
+                data = pix.tobytes(job["format"], jpg_quality=round(job["quality"] * 100))
+            if not job["archive"]:
+                return data
+            archive.writestr(step["name"], data)
+    return buffer.getvalue()
+
+
+def stamp(doc, label):
+    if label is not None and not label.strip():
+        raise ValueError("Enter watermark text.")
+    for page in doc:
+        number = label is None
+        text = str(page.number + 1) if number else label
+        size = 12 if number else min(48, page.rect.width * .9 / pdf.get_text_length(text, fontsize=1))
+        x = (page.rect.width - pdf.get_text_length(text, fontsize=size)) / 2
+        y = page.rect.height - 20 if number else page.rect.height / 2
+        page.insert_text(pdf.Point(x, y) * page.derotation_matrix, text, fontsize=size,
+                         rotate=page.rotation, fill_opacity=1 if number else .28)

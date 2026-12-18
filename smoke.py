@@ -1,5 +1,7 @@
 from contextlib import closing
-from app import app,pdf,io,zipfile
+import io, zipfile
+import pymupdf as pdf
+from app import app
 
 import os
 from http.client import HTTPConnection

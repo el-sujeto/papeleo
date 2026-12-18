@@ -1,0 +1,60 @@
+import io
+import json
+from pathlib import Path
+import unittest
+from zipfile import ZipFile
+
+import pymupdf as pdf
+
+from backend.engine import execute
+from backend.workflow import plan
+
+
+class ContractTests(unittest.TestCase):
+    def test_examples(self):
+        path = Path(__file__).resolve().parents[1] / 'core' / 'cases.json'
+        for case in json.loads(path.read_text()):
+            with self.subTest(case=case['name']):
+                if case.get('invalid'):
+                    with self.assertRaises(ValueError):
+                        plan(case['input'])
+                    continue
+                job = plan(case['input'])
+                for field in ('format', 'archive', 'dpi'):
+                    if field in case:
+                        self.assertEqual(job[field], case[field])
+                for name, field in [('order', 'index'), ('sources', 'source'), ('angles', 'rotation')]:
+                    if name in case:
+                        self.assertEqual([p[field] for p in job['pages']], case[name])
+
+
+class BackendTests(unittest.TestCase):
+    def setUp(self):
+        doc = pdf.open()
+        for i in range(2):
+            page = doc.new_page(width=200, height=300)
+            page.insert_text((40, 50), f'Fixture {i}')
+            page.set_rotation(i * 270)
+        self.source = doc.tobytes()
+
+    def test_no_http_or_filesystem_needed(self):
+        result = execute('order', [self.source], value='2,1-2')
+        doc = pdf.open(stream=result.data, filetype=result.extension)
+        self.assertEqual([p.rotation for p in doc], [270, 0, 270])
+        self.assertEqual([p.get_text().strip() for p in doc], ['Fixture 1', 'Fixture 0', 'Fixture 1'])
+
+    def test_render_container(self):
+        images = execute('png', [self.source], value='150')
+        self.assertEqual(images.extension, 'zip')
+        self.assertEqual(ZipFile(io.BytesIO(images.data)).namelist(), ['page-0001.png', 'page-0002.png'])
+        first = execute('order', [self.source], value='1')
+        self.assertEqual(execute('png', [first.data], value='96').extension, 'png')
+
+    def test_invalid_input_rejected(self):
+        for tool, value in [('rotate', '1'), ('png', '9000'), ('order', '0'), ('merge', '')]:
+            with self.subTest(tool=tool), self.assertRaises(ValueError):
+                execute(tool, [self.source], value=value)
+
+    def test_no_code_interpolation(self):
+        with self.assertRaises(ValueError):
+            execute('order', [self.source], value='1"+"2')

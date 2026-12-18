@@ -23,7 +23,8 @@ if sys.platform == 'darwin':
     options += ['--osx-bundle-identifier','com.santiagoflores97.paperwork']
 subprocess.run([
     sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
-    '--name', 'Paperwork', '--add-data', 'static:static', '--collect-data', 'docx',
+    '--name', 'Paperwork', '--add-data', 'static:static',
+    '--add-data', 'core/PaperworkCore.js:core', '--collect-data', 'docx',
     '--collect-data', 'pymupdf', '--recursive-copy-metadata', 'pdf2docx',
     '--recursive-copy-metadata', 'Flask', '--copy-metadata', 'Pillow',
     *options, 'desktop.py'
