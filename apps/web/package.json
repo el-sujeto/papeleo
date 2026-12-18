@@ -1,0 +1,13 @@
+{
+  "name": "paperwork-web",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38"
+  }
+}
