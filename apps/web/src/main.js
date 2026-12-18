@@ -227,7 +227,11 @@ function openTool(tool) {
             : 'Create PDF'
   go.disabled = true
   $('#fields').className = ''
-  if (setting && op !== 'order') {
+  let mark
+  if (op === 'watermark') {
+    mark = watermarkEditor({host: $('#settings'), renderPage: previewRenderer(), changed: clear})
+    input = mark.input
+  } else if (setting && op !== 'order') {
     const label = document.createElement('label')
     label.textContent = Array.isArray(setting) ? setting[0] : setting
     input = document.createElement(Array.isArray(setting) ? 'select' : 'input')
@@ -326,6 +330,7 @@ function openTool(tool) {
         showOrder()
         return
       }
+      if (mark) mark.load(files[0])
       if (op === 'order' || op === 'forms') {
         const doc = await readPDF(files[0])
         if (id !== revision) return
@@ -375,6 +380,7 @@ function openTool(tool) {
         input?.value.trim(),
         apply,
         progress,
+        mark?.settings(),
       )
       if (revision !== id) return
       url = URL.createObjectURL(file)
@@ -411,3 +417,5 @@ function openTool(tool) {
   }
   dialog.showModal()
 }
+
+addCredit()

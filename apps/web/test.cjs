@@ -61,3 +61,14 @@ test('real browser document adapters honor source and page order', async () => {
   assert.deepEqual(Object.keys(files), ['page-0001.pdf', 'page-0002.pdf'])
   await assert.rejects(scope.produce('order', [first], [3]), /outside document/)
 })
+
+test('stamp selected colors and angles on actual source pages', async () => {
+  const file = await fixture(['Coast', 'Forest'])
+  const style = { color: '#CC0000', opacity: 60, position: 'bottom', angle: -15, size: 22 }
+  const stamped = await scope.produce('watermark', [file], [], 'Filed', null, null, style)
+  const doc = await scope.readPDF(stamped)
+  assert.equal(doc.getPageCount(), 2)
+  assert.ok(stamped.size > file.size)
+  await assert.rejects(scope.produce('watermark', [file], [], 'Bad', null, null,
+    { ...style, opacity: 200 }), /opacity/)
+})

@@ -14,7 +14,7 @@ function resultFile(data, ext) {
   return new File([data], 'Paperwork.' + ext, { type: types[ext] })
 }
 // Keep the sample generator and the browser UI separate from the editing engine.
-async function produce(op, files, order, value, apply, progress) {
+async function produce(op, files, order, value, apply, progress, watermark) {
   const rule = PaperworkCore.tools[op]
   if (!rule) throw Error('Unknown tool.')
   if (['raster', 'text', 'word', 'compress'].includes(rule.action)) {
@@ -22,7 +22,7 @@ async function produce(op, files, order, value, apply, progress) {
   }
   const inputs = rule.multiple ? order.map((i) => files[i]) : [files[0]]
   const docs = []
-  const request = { tool: op, sources: [] }
+  const request = { tool: op, sources: [], watermark }
   for (const input of inputs) {
     if (op === 'images') {
       request.sources.push({ count: 1 })
@@ -93,27 +93,68 @@ async function produce(op, files, order, value, apply, progress) {
   } else if (plan.action === 'stamp') {
     const face = await doc.embedFont(StandardFonts.HelveticaBold)
     doc.getPages().forEach((page, i) => {
-      const mark = op === 'watermark',
-        text = mark ? value : String(i + 1)
-      const { x, y, width, height } = page.getCropBox(),
-        angle = page.getRotation().angle
-      const a = (angle * Math.PI) / 180
-      const w = angle % 180 ? height : width,
-        h = angle % 180 ? width : height
-      const size = mark
-        ? Math.min(48, (w * 0.9) / face.widthOfTextAtSize(text, 1))
-        : 12
-      const dx = -face.widthOfTextAtSize(text, size) / 2,
-        dy = mark ? 0 : 18 - h / 2
+      if (op === 'watermark') {
+        drawMark(page, face, value, plan.watermark)
+        return
+      }
+      const text = String(i + 1)
+      const { x, y, width, height } = page.getCropBox()
+      const angle = page.getRotation().angle
+      const a = angle * Math.PI / 180
+      const dx = -face.widthOfTextAtSize(text, 12) / 2
+      const dy = 18 - (angle % 180 ? width : height) / 2
       page.drawText(text, {
         x: x + width / 2 + dx * Math.cos(a) - dy * Math.sin(a),
         y: y + height / 2 + dx * Math.sin(a) + dy * Math.cos(a),
-        rotate: degrees(angle),
-        size,
-        font: face,
-        opacity: mark ? 0.35 : 1,
+        rotate: degrees(angle), size: 12, font: face,
       })
     })
   } else throw Error('Unsupported tool.')
   return resultFile(await doc.save(), plan.format)
+}
+
+function drawMark(page, face, text, style) {
+  const { x, y, width, height } = page.getCropBox()
+  const rotation = page.getRotation().angle
+  const w = rotation % 180 ? height : width
+  const h = rotation % 180 ? width : height
+  const spot = PaperworkCore.place(style, w, h, face.widthOfTextAtSize(text, 1))
+  const angle = rotation + style.angle
+  const a = rotation * Math.PI / 180
+  const b = angle * Math.PI / 180
+  const dx = spot.x - w / 2, dy = h / 2 - spot.y
+  const left = -face.widthOfTextAtSize(text, spot.size) / 2
+  const baseline = -spot.size * .35
+  page.drawText(text, {
+    x: x + width / 2 + dx * Math.cos(a) - dy * Math.sin(a) + left * Math.cos(b) - baseline * Math.sin(b),
+    y: y + height / 2 + dx * Math.sin(a) + dy * Math.cos(a) + left * Math.sin(b) + baseline * Math.cos(b),
+    rotate: degrees(angle), size: spot.size, font: face, opacity: style.opacity / 100,
+    color: PDFLib.rgb(...style.color.slice(1).match(/../g).map(s => parseInt(s, 16) / 255)),
+  })
+}
+
+// Copy just the active page and use the exact same drawing path as export.
+function previewRenderer() {
+  let previous, source
+  return async (file, index, label, style) => {
+    if (previous !== file) {
+      source = await readPDF(file)
+      previous = file
+    }
+    const proof = await PDFDocument.create()
+    const [page] = await proof.copyPages(source, [index])
+    proof.addPage(page)
+    drawMark(page, await proof.embedFont(StandardFonts.HelveticaBold), label, style)
+    const pdf = await reader(resultFile(await proof.save(), 'pdf'))
+    try {
+      const first = await pdf.getPage(1)
+      const { width, height } = first.getViewport({ scale: 1 })
+      const canvas = await draw(first, 72 * 900 / Math.max(width, height))
+      const preview = canvas.toDataURL('image/png').split(',')[1]
+      canvas.width = canvas.height = 0
+      return { count: source.getPageCount(), preview }
+    } finally {
+      await pdf.destroy()
+    }
+  }
 }
