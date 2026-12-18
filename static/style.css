@@ -23,7 +23,7 @@ nav{flex-wrap:wrap;margin-bottom:24px}
 .active,#go{background:#242522;color:white;border-color:#242522}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;padding-bottom:60px}
 .card{border-radius:17px;padding:23px;text-align:left;position:relative;display:flex;flex-direction:column;transition:.16s}
-.card:after{content:'↗';position:absolute;right:21px;top:18px;font-size:22px;color:#aaaaa4}
+.card:after{content:'';position:absolute;right:22px;top:24px;width:12px;height:12px;background:linear-gradient(135deg,transparent 44%,currentColor 45% 55%,transparent 56%);border-top:2px solid;border-right:2px solid;color:#aaaaa4}
 button:hover,#drop:hover{border-color:#969891}
 .card:hover{transform:translateY(-3px);box-shadow:0 6px 12px #24252209}
 .card:hover:after{color:#222}

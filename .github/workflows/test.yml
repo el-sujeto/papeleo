@@ -1,5 +1,6 @@
 name: Test PDF tools
 on:
+  workflow_call:
   push:
     branches: [main, packaging]
   pull_request:

@@ -1,45 +1,72 @@
-# tools — Paperwork
+<p align="center"><img src="docs/logo.svg" width="58" alt=""></p>
+<h1 align="center">Paperwork</h1>
+<p align="center"><strong>19 PDF tools on your own computer</strong><br>
+Merge scans, fill forms and convert documents without sending them to a conversion service.</p>
+<p align="center"><a href="https://github.com/santiagoflores97/tools/releases/latest"><strong>Download Paperwork</strong></a> · <a href="#first-launch">First launch</a> · <a href="docs/guide.md">Detailed guide</a></p>
 
-A single-user local PDF toolbox. Run this on the computer where your files live.
+![Paperwork desktop toolbox with search, filters and PDF tools](docs/toolbox.png)
 
-## Setup
+## Choose your download
 
-Use Python 3.12. Install LibreOffice for DOCX import and Tesseract with English data for OCR. Make sure `soffice` and `tesseract` are on PATH. On macOS, the LibreOffice executable is under /Applications/LibreOffice.app/Contents/MacOS. On Windows, look under C:\Program Files\LibreOffice\program.
+You only need one ZIP. The desktop builds include Python, so you can skip the terminal, Git and package installation.
 
-From the extracted folder on macOS or Linux:
+| Computer | Download | After downloading |
+| --- | --- | --- |
+| Windows · Intel or AMD 64-bit | [Windows x64](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-Windows-x64.zip) | Right-click the ZIP, choose **Extract All**, then open **Paperwork.exe** inside the extracted folder. Keep the folder together. |
+| Mac · M-series chip | [Mac with Apple silicon](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Apple-Silicon.zip) | Double-click the ZIP, drag **Paperwork** to **Applications**, then open it. |
+| Mac · Intel processor | [Mac with Intel](https://github.com/santiagoflores97/tools/releases/latest/download/Paperwork-macOS-Intel.zip) | Double-click the ZIP, drag **Paperwork** to **Applications**, then open it. |
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python app.py
-```
+**Which Mac?** Open the Apple menu → **About This Mac**. Look for an Apple chip or an Intel processor. If you land on the release page, expand **Assets** and choose the matching Paperwork ZIP. The automatic *Source code* downloads are for developers.
 
-On Windows in PowerShell:
+## First launch
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
-```
+1. **Open Paperwork.** Your default browser opens a local address beginning with `127.0.0.1`. The app runs on your computer, even when Wi-Fi is off.
+2. **Choose a tool.** Try **Organize PDF** with a copy of a document. Drag the thumbnails into order or type a range like `3,1-2`.
+3. **Save the result.** The button at the bottom downloads a new file through your browser. Check your Downloads folder and keep the original.
+4. **Select Quit** in the top bar when finished. If you close the tab instead, the app exits after about 30 minutes without a browser check-in. Reopen the app icon to start again.
 
-Open http://127.0.0.1:8765 and keep the terminal open. Stop with Ctrl+C. For subsequent runs skip environment creation and installation. To test all operations with generated data, run smoke.py using the same interpreter with both external tools installed.
+> **First-release security notice**
+> These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. Checksums are included with the release.
 
-## Workflows
+## What you can do
 
-- Merge PDFs or combine PNG/JPEG files in list order. Use the arrows to rearrange files.
-- Split creates a ZIP of individual pages. Organize accepts ranges such as 4,1-2,7 to extract just those pages in that order. Drag thumbnails or use arrows for documents up to 100 pages. Rotate applies to every page.
-- Try lossless compression first. Smaller resamples high-resolution images to 150 DPI. If compression increases size the original is returned.
-- PNG and JPG render at 150, 300 or 600 DPI. Multiple pages download as a ZIP. Use 300 for print and 150 for smaller files. Higher DPI cannot restore missing scan detail.
-- PDF to Word uses pdf2docx for editable reconstruction. Check tables, columns, fonts and page breaks. For visual fidelity choose Appearance, which embeds 240 DPI page images with no editable text. For scans, try OCR before editable conversion. DOCX to PDF uses LibreOffice. Install the original fonts for closer layout.
-- OCR rebuilds pages as 300 DPI scans with searchable English text. This replaces vector content, annotations and fields. Extract text reads existing text layers.
-- Fill supports standard AcroForm text fields, checkboxes and single choices. It does not create fields or handle XFA. Flatten makes annotations and fields permanent. Watermarks use a built-in Latin font. Page numbers appear bottom center.
-- Protect uses AES-256. Unlock requires a valid password. Clearing document properties and XMP does not redact page contents or remove all hidden data. Editing can invalidate digital signatures. Keep originals.
+| | Tools |
+| --- | --- |
+| Organize | Merge · Split · Organize pages · Rotate |
+| Optimize | Compress · OCR |
+| Convert | PDF to Word · Word to PDF · PDF to PNG · PDF to JPG · Images to PDF · Extract text |
+| Edit | Fill PDF forms · Watermark · Page numbers · Flatten |
+| Security | Protect with a password · Unlock · Clear metadata |
 
-## Privacy and limits
+<details>
+<summary><strong>See the page organizer</strong></summary>
 
-Installation downloads dependencies. The interface uses local assets and posts to the loopback server only. No account, analytics, remote conversion API or document database. Keep the server on loopback. Other local processes can reach it. Temporary uploads and conversion files can touch disk. Normal cleanup is not secure erasure. Downloads remain on disk. Use trusted files and up-to-date software. External converters are not sandboxed and documents may contain external references. Disconnect networking for strict offline use.
+<img src="docs/organize.png" width="390" alt="The three pages of Atlas.pdf rearranged to 2, 1, 3">
 
-Jobs run one at a time with a 200 MiB request cap. Large or high-DPI conversions can consume much more RAM. Closing the dialog discards the result but does not stop a running job.
+Thumbnails are available for up to 100 pages. For longer documents, use page numbers and ranges.
+</details>
 
-Review dependency licenses before distribution, including PyMuPDF's AGPL/commercial licensing.
+### Getting better conversions
+
+- **Need editable Word text?** Choose **Editable**. Review columns, tables, page breaks and fonts after conversion. For a scan, run OCR first.
+- **Need the page to look the same?** Choose **Appearance**. Each page becomes a 240 DPI image in Word. Text in that image cannot be edited.
+- **Printing a PDF as images?** Start with 300 DPI PNG. For smaller PDFs, try lossless compression before resampling images.
+
+### Two optional extras
+
+The other 17 tools work out of the box. Install these only if you need them, then quit and reopen Paperwork.
+
+| Tool | Extra software |
+| --- | --- |
+| Word to PDF | [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/). Install in the default location and use the original document fonts when possible. |
+| Searchable scans | [Tesseract OCR](https://tesseract-ocr.github.io/tessdoc/Installation.html) with English data. On Mac, Paperwork recognizes standard Homebrew installations. |
+
+### Privacy and limits
+
+Paperwork serves its interface on loopback only. No account, telemetry or cloud conversion service is built in. Local temporary files and browser downloads can remain on disk. Use trusted documents, especially with external converters, and disconnect the network for strict offline work.
+
+Allow up to 200 MiB per request, including form data. Large scans can use considerable memory. Editing can invalidate digital signatures. Clearing metadata does not redact sensitive content.
+
+[Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/tools/releases) · [Report a problem](https://github.com/santiagoflores97/tools/issues)
+
+If reporting a problem, include your OS, Paperwork version and the tool you used. Leave private documents out of the report.

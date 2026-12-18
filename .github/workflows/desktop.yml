@@ -2,10 +2,12 @@ name: Desktop downloads
 on:
   workflow_dispatch:
   push:
-    branches: [packaging]
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
+  regression:
+    uses: ./.github/workflows/test.yml
   package:
     strategy:
       fail-fast: false
@@ -49,3 +51,45 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+  release:
+    name: Verify archives and prepare GitHub release
+    needs: [regression, package]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Paperwork-*
+          merge-multiple: true
+          path: downloads
+      - name: Validate release files
+        working-directory: downloads
+        run: |
+          set -eu
+          test "$(ls -1 *.zip | wc -l)" -eq 3
+          for target in Windows-x64 macOS-Apple-Silicon macOS-Intel; do
+            file="Paperwork-$target.zip"
+            unzip -tq "$file"
+            unzip -Z1 "$file" > entries.txt
+            if [ "$target" = Windows-x64 ]; then
+              grep -Fx 'Paperwork/Paperwork.exe' entries.txt
+            else
+              grep -Fx 'Paperwork.app/Contents/MacOS/Paperwork' entries.txt
+            fi
+          done
+          sha256sum Paperwork-*.zip > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Create draft with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          gh release create "$VERSION" --verify-tag --draft \
+            --title "Paperwork $VERSION · Windows and macOS" \
+            --notes-file docs/release-notes.md \
+            downloads/Paperwork-*.zip downloads/SHA256SUMS.txt
