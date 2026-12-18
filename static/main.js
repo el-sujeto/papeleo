@@ -224,3 +224,29 @@ function pageEditor(previews,option){
  option.oninput=redraw
  redraw()
 }
+
+// Only the double-click launcher exposes the desktop lifecycle endpoints.
+async function desktopSession(){
+ const headers={'X-Local':'1'}
+ const ping=()=>fetch('/desktop',{headers})
+ try{
+  if(!(await ping()).ok)return
+ }catch{return}
+ const timer=setInterval(()=>ping().catch(()=>clearInterval(timer)),60000)
+ const quit=document.createElement('button')
+ quit.textContent='Quit'
+ quit.setAttribute('aria-label','Quit Paperwork')
+ quit.onclick=async()=>{
+  try{
+   if(!(await fetch('/quit',{method:'POST',headers})).ok)throw Error()
+   clearInterval(timer)
+   document.body.replaceChildren()
+   const message=document.createElement('p')
+   message.className='wrap'
+   message.textContent='Paperwork has stopped. You can close this tab.'
+   document.body.append(message)
+  }catch{quit.textContent='Offline'}
+ }
+ $('.bar').append(quit)
+}
+desktopSession()

@@ -2,7 +2,7 @@ import base64
 import io
 import json
 import shutil
-import subprocess
+from helpers import converter, convert
 import tempfile
 import zipfile
 from pathlib import Path
@@ -35,12 +35,12 @@ def download(data, ext='pdf'):
 
 
 def office(data, root):
-    exe = shutil.which('soffice') or shutil.which('libreoffice')
+    exe = converter('soffice') or shutil.which('libreoffice')
     if not exe:
-        raise ValueError('Install LibreOffice and add soffice to PATH.')
+        raise ValueError('Install LibreOffice in its default location and reopen Paperwork.')
     source = root/'input.docx'
     source.write_bytes(data)
-    subprocess.run([exe, '-env:UserInstallation='+(root/'profile').as_uri(),
+    convert([exe, '-env:UserInstallation='+(root/'profile').as_uri(),
                     '--headless','--convert-to','pdf','--outdir',str(root),str(source)],
                    timeout=120, check=True, capture_output=True)
     if not source.with_suffix('.pdf').exists():
@@ -198,11 +198,12 @@ def process(op, root):
             p.insert_text(point*p.derotation_matrix,label,fontsize=size,rotate=p.rotation,
                           fill_opacity=1 if number else .28)
     elif op=='ocr':
-        if not shutil.which('tesseract'):
+        exe=converter('tesseract')
+        if not exe:
             raise ValueError('Install Tesseract with English language data.')
         result=pdf.open()
         for p in doc:
-            data=subprocess.run(['tesseract','stdin','stdout','pdf'],input=p.get_pixmap(dpi=300).tobytes(),
+            data=convert([exe,'stdin','stdout','pdf'],input=p.get_pixmap(dpi=300).tobytes(),
                                 capture_output=True,check=True,timeout=120).stdout
             result.insert_pdf(pdf.open(stream=data,filetype='pdf'))
         doc=result

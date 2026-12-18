@@ -1,0 +1,45 @@
+"""Start the actual bundled application and run smoke.py over loopback."""
+import os
+import subprocess
+import sys
+import time
+from http.client import HTTPConnection
+from pathlib import Path
+
+
+def check(path, expected, method='GET', local=True):
+    conn = HTTPConnection('127.0.0.1', 18765, timeout=5)
+    conn.request(method, path, headers={'X-Local':'1'} if local else {})
+    response = conn.getresponse()
+    data = response.read()
+    conn.close()
+    assert response.status == expected, (path, response.status, data[:200])
+    return data
+
+
+exe = {'win32':'Paperwork/Paperwork.exe',
+       'darwin':'Paperwork.app/Contents/MacOS/Paperwork'}.get(sys.platform,'Paperwork/Paperwork')
+process = subprocess.Popen([str(Path('dist', exe).resolve()), '--test-server'])
+try:
+    for attempt in range(60):
+        assert process.poll() is None, process.returncode
+        try:
+            check('/desktop', 204)
+            break
+        except ConnectionRefusedError:
+            time.sleep(.5)
+    else:
+        raise TimeoutError('Desktop app did not start')
+    assert b'Paperwork' in check('/', 200)
+    assert b'Organize PDF' in check('/static/main.js', 200)
+    check('/static/style.css', 200)
+    check('/quit', 403, 'POST', False)
+    check('/run/order', 403, 'POST', False)
+    subprocess.run([sys.executable, 'smoke.py'], check=True,
+                   env={**os.environ,'PAPERWORK_TEST_BINARY':'1'})
+    check('/quit', 204, 'POST')
+    assert process.wait(timeout=15) == 0
+finally:
+    if process.poll() is None:
+        process.kill()
+        process.wait()
