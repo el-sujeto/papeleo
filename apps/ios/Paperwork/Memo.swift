@@ -7,7 +7,7 @@ struct Memo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("EXPEDIENTE 2319")
+                Text("EXPEDIENTE 0042")
                 Spacer()
                 Text("PENDIENTE")
                     .foregroundStyle(.red)
@@ -18,10 +18,10 @@ struct Memo: View {
             }
             .font(.system(.caption, design: .monospaced, weight: .semibold))
             Divider()
-            Text("Wazowski… no ordenaste tu papeleo anoche.")
-            (Text("Te estoy vigilando. ") + Text("Siempre vigilando.").bold().italic())
+            Text("Tu papeleo de anoche acaba de pedir vacaciones.")
+            (Text("Lleva más tiempo aquí ") + Text("que tú.").bold().italic())
                 .opacity(revealed ? 1 : 0)
-            Text("— Roz").font(.system(.footnote, design: .monospaced))
+            Text("— Dirección de Archivo").font(.system(.footnote, design: .monospaced))
         }
         .font(.system(.title3, design: .serif))
         .padding(26)

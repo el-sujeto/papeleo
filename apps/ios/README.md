@@ -55,6 +55,6 @@ The proposed bundle ID is `com.santiagoflores97.paperwork.ios`. Confirm it is av
 
 ### Release archive
 
-The hosted Mac also runs `./archive.sh preflight` to build an unsigned Release archive and check that its executable, icon assets and shared workflow are present. On a protected Mac runner configured with Xcode signing access, set `APPLE_TEAM_ID` and a unique numeric `BUILD_NUMBER`, then run `./archive.sh signed`. This exports a signed IPA to `build/TestFlight/` for review. Upload to App Store Connect is a separate step. Keep signing credentials in the protected environment.
+The hosted Mac also runs `./archive.sh preflight` to build an unsigned Release archive and check that its executable, icon assets and shared workflow are present. On a protected Mac runner configured with Xcode signing access, set `APPLE_TEAM_ID` and a unique numeric `BUILD_NUMBER`, then run `./archive.sh signed`. The script verifies the team on the archive and the exported IPA in a fresh `build/TestFlight-*/` directory. Upload to App Store Connect is a separate step. Keep signing credentials in the protected environment.
 
 Made by **el sujeto**
