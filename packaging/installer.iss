@@ -7,7 +7,7 @@ AppPublisher=Santiago Flores (el sujeto)
 SignTool=publisher
 SignedUninstaller=yes
 #endif
-AppPublisherURL=https://github.com/santiagoflores97/tools
+AppPublisherURL=https://github.com/santiagoflores97/papeleo
 DefaultDirName={localappdata}\Programs\Papeleo
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible

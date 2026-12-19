@@ -2,13 +2,13 @@
 <h1 align="center">Papeleo</h1>
 <p align="center"><strong>19 PDF tools on your own computer</strong><br>
 Merge scans, fill forms and convert documents without sending them to a conversion service.</p>
-<p align="center"><a href="https://github.com/santiagoflores97/tools/releases"><strong>Release history</strong></a> · <a href="#first-launch">First launch</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/automation.md">CLI, batch and MCP</a> · <a href="docs/guide.md">Detailed guide</a></p>
+<p align="center"><a href="https://github.com/santiagoflores97/papeleo/releases"><strong>Release history</strong></a> · <a href="#first-launch">First launch</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/automation.md">CLI, batch and MCP</a> · <a href="docs/guide.md">Detailed guide</a></p>
 
 ![Papeleo desktop toolbox with search, filters and PDF tools](docs/toolbox.png)
 
 ## Choose your download
 
-**Papeleo 0.4.0 is in testing.** Earlier releases carry the former name and use different PDF engines. [GitHub Releases](https://github.com/santiagoflores97/tools/releases) lists published versions and their available downloads. No developer-signed release is available yet. Repository collaborators can test unsigned builds under **[Desktop downloads](https://github.com/santiagoflores97/tools/actions/workflows/desktop.yml) → successful all-target run → Artifacts**. Sign in, download the matching artifact and extract it first.
+**Papeleo 0.4.0 is in testing.** Earlier releases carry the former name and use different PDF engines. [GitHub Releases](https://github.com/santiagoflores97/papeleo/releases) lists published versions and their available downloads. No developer-signed release is available yet. Repository collaborators can test unsigned builds under **[Desktop downloads](https://github.com/santiagoflores97/papeleo/actions/workflows/desktop.yml) → successful all-target run → Artifacts**. Sign in, download the matching artifact and extract it first.
 
 | Computer | File in the v0.4.0 test build | Install |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 
 **Portable ZIPs** · For Windows and Mac, extract the full archive for your platform and open Papeleo inside. Keep the folder together.
 
-**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
 
 <details>
 <summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
@@ -104,7 +104,7 @@ The desktop and web footers link to offline third-party notices. See [component 
 
 Windows, macOS, Debian, iOS, iPadOS and the [browser app](apps/web/) share a local workflow for page selection, rotation and exports. Each build bundles the core and its own PDF libraries. [See the architecture, platform differences and tests](docs/architecture.md).
 
-[Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/tools/releases) · [Report a problem](https://github.com/santiagoflores97/tools/issues)
+[Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/papeleo/releases) · [Report a problem](https://github.com/santiagoflores97/papeleo/issues)
 
 If reporting a problem, include your OS, Papeleo version and the tool you used. Leave private documents out of the report.
 

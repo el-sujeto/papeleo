@@ -39,7 +39,7 @@ Priority: optional
 Installed-Size: {size}
 Depends: libc6 (>= 2.36), xdg-utils
 Suggests: www-browser, libreoffice-writer, tesseract-ocr, tesseract-ocr-eng
-Homepage: https://github.com/santiagoflores97/tools
+Homepage: https://github.com/santiagoflores97/papeleo
 Description: Local PDF tools for desktop and automation
  Organize, edit and convert documents in a local browser or with
  the command line, JSON batches and the stdio MCP server.
