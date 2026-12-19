@@ -36,6 +36,8 @@ Check the actual download has a matching entry and the signature belongs to the 
 
 ## Public repository checklist
 
+See the [owner review policy and GitHub rules](repository.md) for the controls to verify before launch.
+
 - Review tracked files and all branches and tags for personal data, credentials, sample documents and third-party material. Also review GitHub releases, drafts, Actions logs and artifacts. A source scan cannot clear those separate downloads. Keep legacy binary releases private until distribution rights and source obligations have been checked.
 - For a source-only launch, use `git archive --format=zip --prefix=papeleo/ -o papeleo-source.zip HEAD` from the reviewed commit. Inspect the archive and run the [local checks](architecture.md#local-checks) from a fresh extraction. Import only the extracted files into an empty repository. Preserve executable permissions on the shell scripts. Check the canonical URL in the README, metadata and update links before launch.
 - Keep privileged runners and signing secrets in a separate private repository. Disconnect any existing privileged runners before a visibility change. A contributor can propose changes to workflow files, including their guards. Never run untrusted code on a signing machine.
@@ -52,7 +54,7 @@ Use the [local test commands](architecture.md#local-checks) first. On a private 
 
 ### Signing a release
 
-Signing is restricted to a private, non-fork repository. Public copies can run the manual unsigned checks. For a public project, use a separate private release repository containing the reviewed source. The draft is created there. A maintainer must separately verify and publish approved files alongside the matching public source.
+Only the owner of a private, non-fork personal repository can start or rerun a signed build. Public copies can run the manual unsigned checks. For a public project, use a separate private release repository containing the reviewed source. The draft is created there. A maintainer must separately verify and publish approved files alongside the matching public source.
 
 Review the source, dependencies, licenses and release notes. Configure the following once.
 

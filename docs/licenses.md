@@ -15,6 +15,8 @@ Third-party libraries, fonts and runtimes retain their own terms. The tables and
 | [python-docx](https://github.com/python-openxml/python-docx) | Word output | MIT |
 | [Pillow](https://github.com/python-pillow/Pillow) | Image processing | MIT-CMU |
 
+The interface uses Flask (BSD-3-Clause). QuickJS and the optional MCP SDK use MIT. The packaged app excludes ReportLab’s sample fonts. Keep the FreeType and Independent JPEG Group acknowledgments with the desktop notices. GCC runtime libraries in Linux distributions have their own terms, including the GCC Runtime Library Exception. Check those libraries and their corresponding source against the target distribution before publishing binaries.
+
 Each frozen build includes **Open-source licenses** in its footer. The offline file contains the Python runtime license, the PyInstaller bootloader exception, QuickJS notices, PDFium build notices and license files from the installed dependencies. The CLI shares the file at `_internal/static/licenses.txt` on Windows and Debian or `Contents/Resources/static/licenses.txt` on Mac. A source install keeps upstream license files with the Python distributions. Run `python packaging/notices.py` in the desktop build environment to generate `build/licenses.txt`.
 
 The desktop builds use the PyInstaller bootloader under its [distribution exception](https://pyinstaller.org/en/stable/license.html). The unmodified certifi trust store is covered by MPL-2.0. Its exact version and source link are in the generated file. Keep upstream notices, access to the matching certifi source and any applicable file-level obligations when redistributing. LibreOffice and Tesseract are optional, separately installed applications.
@@ -23,7 +25,7 @@ The earlier PyMuPDF and pdf2docx engines are excluded from 0.4. This change does
 
 ## Browser and Apple
 
-The browser footer links to a local `licenses.txt` containing the installed license texts for pdf-lib, its embedded dependencies, fflate, PDF.js and the Foxit and Liberation fonts. The native app bundles the MIT license and uses the shared JavaScript planner and Apple system frameworks. It does not embed the desktop or web PDF engines.
+The browser footer links to a local `licenses.txt` containing the installed license texts for pdf-lib, its embedded dependencies, fflate, PDF.js and the Foxit (BSD-style PDFium license) and Liberation (SIL Open Font License 1.1) fonts. Retain the font notices and respect reserved names if modifying the fonts. The native app bundles the MIT license and uses the shared JavaScript planner and Apple system frameworks. It does not embed the desktop or web PDF engines.
 
 ## Before distributing
 

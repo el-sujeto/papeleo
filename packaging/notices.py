@@ -36,6 +36,16 @@ def packages():
     return graph
 
 
+def notice_text(path):
+    try:
+        return path.read_text(encoding='utf8')
+    except UnicodeDecodeError:
+        # PDFium ships the FreeType copyright symbol as a single Latin-1 byte.
+        if path.name.lower() != 'freetype.txt':
+            raise
+        return path.read_text(encoding='latin-1')
+
+
 def write_notices(output):
     graph = packages()
     lines = ['Papeleo', Path('LICENSE').read_text(encoding='utf8'),
@@ -44,6 +54,9 @@ def write_notices(output):
              'The PyInstaller bootloader is used under its distribution exception.\n'
              'PDFium is distributed with its dependency notices. The pypdfium2 wrapper is used under Apache 2.0.\n'
              'pypdfium2 copyright 2026 geisserml <geisserml@gmail.com>.\n'
+             'Portions of this software are copyright © The FreeType Project (www.freetype.org). '
+             'All rights reserved.\n'
+             'This software is based in part on the work of the Independent JPEG Group.\n'
              'The unmodified certifi trust store is available in source form at '
              f'https://pypi.org/project/certifi/{graph["certifi"].version}/#files',
              Path('packaging/quickjs-license.txt').read_text(encoding='utf8')]
@@ -57,7 +70,7 @@ def write_notices(output):
             raise RuntimeError(f'No license files for {name} {pkg.version}. Review its packaging.')
         lines.append(f'{pkg.name} {pkg.version}  https://pypi.org/project/{name}/{pkg.version}/')
         for f in sorted(entries):
-            lines.append(str(f) + '\n' + f.locate().read_text(encoding='utf8', errors='replace'))
+            lines.append(str(f) + '\n' + notice_text(f.locate()))
     output.write_text(('\n\n' + '=' * 64 + '\n\n').join(lines), encoding='utf8')
 
 

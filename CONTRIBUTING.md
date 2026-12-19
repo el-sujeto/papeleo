@@ -26,6 +26,8 @@ The full desktop smoke test needs LibreOffice Writer and Tesseract with English 
 
 ## Open a pull request
 
+Send a pull request from your fork to `main`. Santiago Flores reviews changes and makes the final merge decision. Contributors do not need write access, signing keys or Actions minutes. The [maintainer checklist](docs/repository.md) explains how checks are recorded.
+
 Describe the user-visible change, link the issue if there is one, and include a synthetic example or test. For a UI change, show a small screen as well as a desktop view when applicable. Check screenshots for names, paths, other tabs and metadata.
 
 Keep processing local. Preserve loopback binding, offline assets, restricted MCP paths and the no-overwrite default. Explain any new dependency, its license, its size and why it needs to ship. Update the [component notices](docs/licenses.md) and build checks when needed.
