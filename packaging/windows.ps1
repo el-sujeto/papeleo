@@ -34,7 +34,7 @@ if ($LASTEXITCODE) { throw 'ZIP failed' }
 if ($LASTEXITCODE) { throw 'Inno Setup failed' }
 $setup = '.\Papeleo-Windows-x64-Setup.exe'
 if ($Signed) { Assert-Publisher $setup }
-$process = Start-Process $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=desktopicon' -PassThru -Wait
+$process = Start-Process $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
 if ($process.ExitCode) { throw 'Installation failed' }
 $install = "$env:LOCALAPPDATA\Programs\Papeleo"
 if (!(Test-Path "$install\Papeleo.exe")) { throw 'Missing application' }
