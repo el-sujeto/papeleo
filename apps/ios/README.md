@@ -50,7 +50,7 @@ With a Mac and Xcode, install XcodeGen, install an iOS Simulator runtime, then r
 
 ## Before the first TestFlight build
 
-The proposed bundle ID is `com.santiagoflores97.paperwork.ios`. Confirm it is available with the intended Apple Developer team. Register the app in App Store Connect and configure distribution signing through a protected CI environment. Keep certificates, provisioning profiles and App Store Connect credentials out of the repository. Validate Files, Photos, Vision, share sheet behavior and large documents on physical devices before release. Review privacy declarations and current App Store submission requirements.
+Find the app’s `PRODUCT_BUNDLE_IDENTIFIER` under the `Paperwork` application target in [project.yml](project.yml). Confirm that this ID is available to your Apple Developer team. Register the app in App Store Connect and configure distribution signing through a protected CI environment. Keep certificates, provisioning profiles and App Store Connect credentials out of the repository. Validate Files, Photos, Vision, share sheet behavior and large documents on physical devices before release. Review privacy declarations and current App Store submission requirements.
 
 ### Release archive
 
