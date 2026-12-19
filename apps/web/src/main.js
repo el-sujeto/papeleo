@@ -431,3 +431,21 @@ notices.textContent = 'Open-source licenses'
 notices.target = '_blank'
 notices.rel = 'noopener'
 addCredit().append(document.createElement('br'), notices)
+
+// Browsers without a native install prompt keep the platform instructions.
+const install = document.querySelector('#install')
+if (navigator.standalone) install.hidden = true
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault()
+  install.querySelector('summary').onclick = async click => {
+    click.preventDefault()
+    click.currentTarget.onclick = null
+    try {
+      await event.prompt()
+      if ((await event.userChoice).outcome === 'accepted') install.hidden = true
+    } catch {
+      install.open = true
+    }
+  }
+})
+window.addEventListener('appinstalled', () => { install.hidden = true })

@@ -699,3 +699,19 @@ form select {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+#install {
+  margin: 24px auto;
+  max-width: 42rem;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#install summary {
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (display-mode: standalone) {
+  #install { display: none; }
+}

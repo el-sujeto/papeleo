@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#fffaf6" />
     <title>Papeleo • Mobile</title>
     <link rel="stylesheet" href="style.css" />
     <script defer src="pdf-lib.js"></script>
@@ -77,6 +80,13 @@
       </section>
       <nav></nav>
       <div id="grid"></div>
+      <details id="install">
+        <summary>Install Papeleo</summary>
+        <p><b>iPhone or iPad</b> • Open in Safari, tap Share → Add to Home Screen → Add.</p>
+        <p><b>Android</b> • In Chrome, tap ⋮ → Add to Home screen → Install or Create shortcut.</p>
+        <p><b>Computer</b> • Look for Install in the Chrome or Edge menu. In Safari on Mac, choose File → Add to Dock.</p>
+        <p>This opens the browser tools. You may need a connection to launch them.</p>
+      </details>
     </main>
     <dialog>
       <button id="close" aria-label="Close">×</button>
