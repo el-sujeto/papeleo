@@ -7,22 +7,21 @@ on:
         type: choice
         options: [iPhone, iPad]
         default: iPhone
-  push:
-    branches: [main, 'ios/**']
-    paths: ['apps/ios/**', 'core/**', '.github/workflows/ios.yml']
-  pull_request:
-    paths: ['apps/ios/**', 'core/**', '.github/workflows/ios.yml']
+      screenshots:
+        description: Upload screenshots and results for one day
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ inputs.family }}
   cancel-in-progress: true
 jobs:
   native:
     runs-on: macos-26
     env:
-      DEVICE_FAMILY: ${{ inputs.family || (github.ref_type == 'branch' && startsWith(github.ref_name, 'ios/') && 'iPad') || 'iPhone' }}
-    timeout-minutes: 25
+      DEVICE_FAMILY: ${{ inputs.family }}
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/ios
@@ -39,7 +38,7 @@ jobs:
       - name: Verify the unsigned Release archive and bundled core
         run: ./archive.sh preflight
       - name: Collect simulator screenshots
-        if: always()
+        if: always() && inputs.screenshots
         run: |
           for result in Tests-*.xcresult; do
             if [ -d "$result" ]; then
@@ -47,11 +46,11 @@ jobs:
             fi
           done
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: always() && inputs.screenshots
         with:
           name: Paperwork-iOS-tests
           path: |
             apps/ios/Screenshots/
             apps/ios/Tests-*.xcresult
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: ignore

@@ -107,3 +107,12 @@ test('thumbnails follow their files, reuse cache and skip offscreen rows', async
   assert.equal(calls.length, 3)
   thumbs.close()
 })
+
+test('offline license notices cover the renderer, fonts and embedded dependencies', () => {
+  const notices = fs.readFileSync('dist/licenses.txt', 'utf8')
+  for (const name of ['pdf-lib', '@pdf-lib/standard-fonts', '@pdf-lib/upng', 'pako',
+    'tslib', 'fflate', 'pdfjs-dist', 'LICENSE_FOXIT', 'LICENSE_LIBERATION']) {
+    assert.ok(notices.includes(name), name)
+  }
+  assert.ok(fs.readFileSync('dist/main.js', 'utf8').includes("'licenses.txt'"))
+})

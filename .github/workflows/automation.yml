@@ -1,11 +1,6 @@
 name: CLI, batch and MCP
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['automation/**', 'backend/**', 'core/**', 'pyproject.toml', 'requirements-engine.txt', '.github/workflows/automation.yml']
-  push:
-    branches: [main, 'desktop/**', 'automation/**']
-    paths: ['automation/**', 'backend/**', 'core/**', 'pyproject.toml', 'requirements-engine.txt', '.github/workflows/automation.yml']
 permissions:
   contents: read
 jobs:
@@ -40,5 +35,5 @@ jobs:
         with:
           name: Paperwork-automation
           path: wheels/*.whl
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: error

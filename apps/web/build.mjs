@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
@@ -17,3 +17,23 @@ for (const [file, vendor] of Object.entries({
   'LICENSE-pdfjs.txt': 'pdfjs-dist/LICENSE',
 }))
   cpSync('node_modules/' + vendor, 'dist/' + file, { recursive: true })
+
+// The PDF library bundle includes its own dependencies. Ship their notices
+// alongside the renderer, worker and fonts even for an offline copy.
+const licenses = [
+  ['pdf-lib', 'LICENSE.md'],
+  ['@pdf-lib/standard-fonts', 'LICENSE.md'],
+  ['@pdf-lib/upng', 'LICENSE'],
+  ['pako', 'LICENSE'],
+  ['tslib', 'LICENSE.txt'],
+  ['fflate', 'LICENSE'],
+  ['pdfjs-dist', 'LICENSE'],
+  ['pdfjs-dist', 'standard_fonts/LICENSE_FOXIT'],
+  ['pdfjs-dist', 'standard_fonts/LICENSE_LIBERATION'],
+]
+const notices = licenses.map(([name, path]) => {
+  const root = 'node_modules/' + name + '/'
+  const { version } = JSON.parse(readFileSync(root + 'package.json', 'utf8'))
+  return [name + ' ' + version + ' / ' + path, readFileSync(root + path, 'utf8')].join('\n\n')
+})
+writeFileSync('dist/licenses.txt', ['Open-source notices', ...notices].join('\n\n' + '='.repeat(60) + '\n\n'))

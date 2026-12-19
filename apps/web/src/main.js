@@ -425,4 +425,9 @@ function openTool(tool) {
   dialog.showModal()
 }
 
-addCredit()
+const notices = document.createElement('a')
+notices.href = 'licenses.txt'
+notices.textContent = 'Open-source licenses'
+notices.target = '_blank'
+notices.rel = 'noopener'
+addCredit().append(document.createElement('br'), notices)

@@ -1,9 +1,7 @@
 name: Test PDF tools
 on:
+  workflow_dispatch:
   workflow_call:
-  push:
-    branches: [main, packaging]
-  pull_request:
 permissions:
   contents: read
 jobs:

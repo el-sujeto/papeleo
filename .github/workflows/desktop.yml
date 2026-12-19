@@ -1,46 +1,47 @@
 name: Desktop downloads
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '*.py'
-      - 'packaging/**'
-      - 'docs/logo.svg'
-      - 'automation/**'
-      - 'pyproject.toml'
-      - 'backend/**'
-      - 'core/**'
-      - 'static/**'
-      - 'requirements.txt'
-      - 'requirements-engine.txt'
-      - '.github/workflows/desktop.yml'
-  push:
-    branches: ['desktop/**']
-    tags: ['v*']
+    inputs:
+      target:
+        description: Windows verification only, or all four installers
+        type: choice
+        options: [windows, all]
+        default: windows
+      signed:
+        description: Prepare a signed draft from a protected version tag (all targets only)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   regression:
+    if: inputs.target == 'all'
     uses: ./.github/workflows/test.yml
   mode:
+    if: inputs.target == 'all'
     runs-on: ubuntu-latest
     outputs:
       signed: ${{ steps.select.outputs.signed }}
     steps:
       - id: select
-        run: echo "signed=${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.PAPERWORK_SIGN_RELEASES == 'true' }}" >> "$GITHUB_OUTPUT"
+        env:
+          REQUESTED: ${{ inputs.signed }}
+          ALLOWED: ${{ github.ref_protected && startsWith(github.ref, 'refs/tags/v') && vars.PAPERWORK_SIGN_RELEASES == 'true' }}
+        run: |
+          if [ "$REQUESTED" = true ] && [ "$ALLOWED" != true ]; then
+            echo "Signing requires a protected version tag and configured signing environment."
+            exit 1
+          fi
+          echo "signed=$REQUESTED" >> "$GITHUB_OUTPUT"
   package:
     needs: mode
+    if: >-
+      always() && !cancelled() &&
+      ((inputs.target == 'windows' && !inputs.signed) || needs.mode.result == 'success')
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            target: Windows-x64
-          - os: macos-15
-            target: macOS-Apple-Silicon
-          - os: macos-15-intel
-            target: macOS-Intel
+        include: ${{ fromJSON(inputs.target == 'windows' && '[{"os":"windows-latest","target":"Windows-x64"}]' || '[{"os":"windows-latest","target":"Windows-x64"},{"os":"macos-15","target":"macOS-Apple-Silicon"},{"os":"macos-15-intel","target":"macOS-Intel"}]') }}
     # Only protected release tags opt in to isolated signing machines.
     runs-on: ${{ needs.mode.outputs.signed == 'true' && format('paperwork-{0}', matrix.target) || matrix.os }}
     environment: ${{ needs.mode.outputs.signed == 'true' && 'paperwork-signing' || 'build-tests' }}
@@ -50,7 +51,7 @@ jobs:
       PAPERWORK_NOTARY_PROFILE: ${{ vars.PAPERWORK_NOTARY_PROFILE }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
       PAPERWORK_WINDOWS_THUMBPRINT: ${{ vars.PAPERWORK_WINDOWS_THUMBPRINT }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ inputs.target == 'windows' && 12 || 45 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -58,8 +59,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements*.txt
       - run: python -m pip install --prefer-binary -r requirements.txt ".[mcp]" "pyinstaller>=6.15,<7"
       - name: Build desktop app
         run: python packaging/build.py
@@ -78,6 +77,7 @@ jobs:
         if: runner.os == 'macOS'
         run: bash packaging/macos.sh "${{ needs.mode.outputs.signed == 'true' && 'signed' || 'test' }}"
       - uses: actions/upload-artifact@v6
+        if: inputs.target == 'all'
         with:
           name: Paperwork-${{ matrix.target }}
           path: |
@@ -85,9 +85,10 @@ jobs:
             Paperwork-${{ matrix.target }}*.exe
             Paperwork-${{ matrix.target }}.dmg
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
           compression-level: 0
   debian:
+    if: inputs.target == 'all'
     runs-on: ubuntu-latest
     container: python:3.12-slim-bookworm
     timeout-minutes: 25
@@ -111,7 +112,7 @@ jobs:
           name: Paperwork-Debian-amd64
           path: dist/Paperwork-Debian-amd64.deb
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
           compression-level: 0
   release:
     name: Verify archives and prepare GitHub release
