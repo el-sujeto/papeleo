@@ -56,7 +56,7 @@ python packaging/check.py
 
 The packaged test starts the executable with a fixed test port on loopback, uses generated documents to exercise its HTTP endpoints, and verifies shutdown. Install both external tools before running the full suite. Set the environment variable `PAPERWORK_CORE_ONLY=1` to skip LibreOffice and Tesseract. Normal launches use a free port selected by the OS.
 
-Select **all** for installers. The [desktop workflow](https://github.com/santiagoflores97/papeleo/actions/workflows/desktop.yml) builds on Debian 12 amd64, Windows x64, Apple silicon and Intel Macs. Each job tests its own packaged executable before archiving it. The [full regression suite](https://github.com/santiagoflores97/papeleo/actions/workflows/test.yml) runs on Linux with both optional tools installed. The tests cover the built-in conversions but cannot check OS trust prompts or visual fidelity on arbitrary documents.
+Select **all** for installers. The [desktop workflow](https://github.com/el-sujeto/papeleo/actions/workflows/desktop.yml) builds on Debian 12 amd64, Windows x64, Apple silicon and Intel Macs. Each job tests its own packaged executable before archiving it. The [full regression suite](https://github.com/el-sujeto/papeleo/actions/workflows/test.yml) runs on Linux with both optional tools installed. The tests cover the built-in conversions but cannot check OS trust prompts or visual fidelity on arbitrary documents.
 
 Install the local Python package again after automation or engine changes before packaging, so the bundled console entry point has the current code. See [automation](automation.md) for standalone use.
 

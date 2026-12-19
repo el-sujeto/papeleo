@@ -34,7 +34,7 @@ Use the [desktop version](../../README.md) for Word conversion, passwords, form 
 
 ## Develop without a Mac
 
-The [iOS workflow](https://github.com/santiagoflores97/papeleo/actions/workflows/ios.yml) runs on a GitHub-hosted Mac. Select **Run workflow** and choose one simulator family. Pushes and pull requests do not start a hosted Mac. The build generates the Xcode project, compiles for a generic physical device without signing, boots an installed iPhone or iPad simulator and runs unit and UI tests. Enable the optional screenshot upload to keep the results for one day. Open **Artifacts → Papeleo-iOS-tests** on the run page for screenshots and the Xcode result bundle. The bundle contains test results, not an installable app.
+The [iOS workflow](https://github.com/el-sujeto/papeleo/actions/workflows/ios.yml) runs on a GitHub-hosted Mac. Select **Run workflow** and choose one simulator family. Pushes and pull requests do not start a hosted Mac. The build generates the Xcode project, compiles for a generic physical device without signing, boots an installed iPhone or iPad simulator and runs unit and UI tests. Enable the optional screenshot upload to keep the results for one day. Open **Artifacts → Papeleo-iOS-tests** on the run page for screenshots and the Xcode result bundle. The bundle contains test results, not an installable app.
 
 Use a checkout of the full repository. XcodeGen includes the [shared planner](../../docs/architecture.md) as an app resource and its examples in the test bundle. Apple’s JavaScriptCore executes the bundled planner locally. No Node installation is required to build the app.
 

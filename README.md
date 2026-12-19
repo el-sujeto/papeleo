@@ -10,7 +10,7 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 
 **Papeleo 0.4.0 is in testing.** Run it from source on Windows, macOS or Debian with Python 3.12. The desktop interface opens in your browser and processes files on your computer. There is no signed installer for this version yet.
 
-Download the [source ZIP](https://github.com/santiagoflores97/papeleo/archive/refs/heads/main.zip) and extract it, or clone `https://github.com/santiagoflores97/papeleo.git`. Open a terminal in the folder containing `app.py`.
+Download the [source ZIP](https://github.com/el-sujeto/papeleo/archive/refs/heads/main.zip) and extract it, or clone `https://github.com/el-sujeto/papeleo.git`. Open a terminal in the folder containing `app.py`.
 
 **macOS or Linux**
 
@@ -42,7 +42,7 @@ Open [127.0.0.1:8765](http://127.0.0.1:8765), choose **Organize PDF** and try re
 <details>
 <summary><strong>Installer names and first launch</strong></summary>
 
-When available, test packages are under [Desktop downloads](https://github.com/santiagoflores97/papeleo/actions/workflows/desktop.yml) → successful all-target run → **Artifacts**. They expire after one day. Sign in, download the matching artifact and extract it first. Older releases use different engines and installation steps.
+When available, test packages are under [Desktop downloads](https://github.com/el-sujeto/papeleo/actions/workflows/desktop.yml) → successful all-target run → **Artifacts**. They expire after one day. Sign in, download the matching artifact and extract it first. Older releases use different engines and installation steps.
 
 | Computer | File in the v0.4.0 test build | Install |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ To check for a new build, use **Check for updates** at the bottom of the toolbox
 
 </details>
 
-**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/el-sujeto/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
 
 <details>
 <summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
@@ -138,7 +138,7 @@ The desktop, browser and native Apple apps share a [workflow planner](docs/archi
 
 Papeleo’s code and documentation are available under the [MIT license](LICENSE). Keep the copyright and permission notice with copies or substantial portions. Libraries, fonts and other third-party components retain their [own licenses](docs/licenses.md).
 
-[Report a bug](https://github.com/santiagoflores97/papeleo/issues/new/choose) using synthetic data. For sensitive reports, follow the [security policy](SECURITY.md). Keep private documents out of issues and pull requests.
+[Report a bug](https://github.com/el-sujeto/papeleo/issues/new/choose) using synthetic data. For sensitive reports, follow the [security policy](SECURITY.md). Keep private documents out of issues and pull requests.
 
 ## Contributing
 
