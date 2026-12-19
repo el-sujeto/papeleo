@@ -7,11 +7,13 @@ Santiago Flores (@santiagoflores97) makes the final merge decision. Contributors
 Run `bash scripts/review-github.sh` from a trusted checkout with the owner's GitHub CLI account. It reads the canonical repository and reports counts for secrets and runners. Keep the output private. An unavailable endpoint is an unknown, even when other checks succeed. Review these settings in GitHub as well.
 
 - **Collaborators** — verify the owner, approved writers, pending invitations, installed apps, webhooks and deploy keys. Check for any app that can change workflows or repository rules.
-- **Actions → General** — set default workflow permissions to read-only, turn off approval of pull requests by Actions and require approval for all external contributors. Keep the spending limit at $0. Keep automatic PR and push triggers off.
+- **Actions → General** — set default workflow permissions to read-only, turn off approval of pull requests by Actions and require approval for all external contributors. Keep the spending limit at $0. Allow the pinned GitHub actions in the [PR workflow](../.github/workflows/pr.yml). Review changes to workflow files before approving fork runs.
 - **Actions → Runners** — use GitHub-hosted runners for public checks. No signing machine should be connected to the public repository. Inspect repository and environment secrets and variables. Keep signing keys, runner access and release permissions isolated in a private repository. Do not rely on workflow conditions to protect a runner that can execute modified workflows.
 - **Security** — enable private vulnerability reporting, secret scanning and push protection where available. Confirm that a contributor can open the private form. Review old branches, tags, downloads, logs and artifacts separately. See the [source-only launch procedure](distribution.md#public-repository-checklist).
 
 ## Protect the default branch
+
+The active setup uses an admin-only PR bypass for restricted updates and a separate PR rule blocking deletion and force pushes. Automated PR checks are advisory. The optional templates below add stricter requirements, including a manual status.
 
 The JSON files are templates. Committing them does not activate GitHub protection. Private personal repositories need a plan that supports rulesets. Keep the project private until the controls are available and verified.
 
@@ -30,7 +32,7 @@ Verify both rulesets in GitHub after saving. Check that an ordinary writer canno
 
 ## Record local verification
 
-The required status **Papeleo / local checks** is a manual record of local results. It consumes no Actions minutes. Review the diff first. Run the [relevant tests](../CONTRIBUTING.md#test-what-changed) for the exact PR head in an isolated environment without credentials or access to personal files. Record the commands and results in the PR. Approve other contributors’ changes only after review.
+The optional template’s required status **Papeleo / local checks** is a manual record of local results. It consumes no Actions minutes. Review the diff first. Run the [relevant tests](../CONTRIBUTING.md#test-what-changed) for the exact PR head in an isolated environment without credentials or access to personal files. Record the commands and results in the PR. Approve other contributors’ changes only after review.
 
 From a separate trusted terminal, substitute the PR number and the full commit ID you tested. This command posts a success status only if the current open PR still targets main and its head matches. It does not merge anything.
 

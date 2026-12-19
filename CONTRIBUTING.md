@@ -22,7 +22,7 @@ Run the relevant checks from the repository root. Activate your Python environme
 | Native Apple | On a Mac with Xcode and XcodeGen, run `bash apps/ios/check.sh` and `bash apps/ios/archive.sh preflight` |
 | Packaging | Follow the [desktop build checks](docs/guide.md#desktop-builds) on the target OS. Use unsigned builds for testing. |
 
-The full desktop smoke test needs LibreOffice Writer and Tesseract with English data. Set `PAPERWORK_CORE_ONLY=1` to skip those two integrations. GitHub checks run manually. List what you ran and anything you could not verify.
+The full desktop smoke test needs LibreOffice Writer and Tesseract with English data. Set `PAPERWORK_CORE_ONLY=1` to skip those two integrations. Public pull requests to `main` run shared planner, browser and desktop tests on Linux. The dependency check runs npm audit (moderate and higher) and pip-audit on the resolved Python dependencies, including MCP. Full builds and external converter tests remain manual. List what you ran and anything you could not verify.
 
 ## Open a pull request
 
