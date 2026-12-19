@@ -1,14 +1,3 @@
 .credit { padding:28px 0 34px; text-align:center; font-size:13px; color:#686960 }
 .credit button,.credit a { padding:8px; border:none; font-size:13px; color:inherit; background:none }
 .credit button:hover { color:#252624 }
-#memo { max-width:342px; padding:19px 20px; margin:9px auto; text-align:left; color:#373329; background:#fffaf0; border:1px solid #e8ddc6; box-shadow:0 3px 9px #2c201009; border-radius:4px 14px 4px 4px }
-#memo div,#memo small { font:600 11px/1.5 ui-monospace,monospace; letter-spacing:1px; color:#74694e; text-transform:uppercase }
-#memo div { display:flex; align-items:center; justify-content:space-between; padding-bottom:12px; border-bottom:1px dashed #d7cdba }
-#memo span { border:2px solid currentColor; border-radius:3px; padding:2px 6px; color:#b43f23; transform:rotate(-6deg) }
-#memo p { margin:13px 0; font:18px/1.3 Georgia,serif; color:inherit }
-#memo em { white-space:nowrap; font-weight:bold }
-@media(prefers-reduced-motion:no-preference) {
-  #memo em { animation:memo-reveal .28s 1.2s both }
-  #memo span { animation:memo-reveal .12s 1.5s both }
-}
-@keyframes memo-reveal { from { opacity:0 } to { opacity:1 } }

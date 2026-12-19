@@ -87,7 +87,7 @@ struct PaperworkApp: App {
 
 struct Toolbox: View {
     @State private var search = ""
-    @State private var joke = false
+    @State private var showReminder = false
     @State private var privacy = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -138,9 +138,14 @@ struct Toolbox: View {
                             .accessibilityIdentifier(tool.title)
                         }
                     }
-                    Button("Made by el sujeto") { joke.toggle() }
-                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
-                        .sheet(isPresented: $joke) { Memo() }
+                    Button { showReminder.toggle() } label: {
+                        Text(verbatim: showReminder ? "no ordenaste tu papeleo anoche." : "Made by el sujeto")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding()
                 .frame(maxWidth: 850)

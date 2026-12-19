@@ -54,7 +54,7 @@ The iOS archive export is a separate step. Neither workflow submits to a store.
 
 ## Rights review before sharing
 
-The hidden memo uses original office humor. Keep film dialogue, named characters, recognizable props, voices, images and implied endorsements out of the product and store materials. Earlier tags can still contain the former wording.
+The optional credit reveals a single ordinary Spanish sentence. It uses no character names, artwork, voices, branding or additional dialogue. Avoid implying endorsement or highlighting the reference in store materials. Earlier tags can still contain the longer wording.
 
 The [US Copyright Office](https://www.copyright.gov/circs/circ33.pdf) generally excludes short phrases from copyright. [Fair use](https://www.copyright.gov/fair-use/) depends on context and has no guaranteed word count. Quotation exceptions vary. [Spain’s Article 32.1](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930#a32) limits its quotation provision to teaching or research, and [Germany’s Section 51](https://www.gesetze-im-internet.de/englisch_urhg/englisch_urhg.html) looks at the purpose and extent of the quotation. The app does not rely on these exceptions.
 
