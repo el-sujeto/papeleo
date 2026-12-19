@@ -58,7 +58,7 @@ The supported tools depend on the libraries bundled with the app. A new rule app
 
 1. Reproduce the behavior in `core/cases.json`. Add shared policy to the planner. Keep labels and device controls in the user interface.
 2. Reuse an existing action where possible. If a library needs a new primitive, add it to the relevant adapter and test the actual exported file. Expose a tool only where the adapter supports it.
-3. Run the tests below. Use the manual workflows for platform checks. Pushes and pull requests consume no Actions time. Releases still require rebuilding each distribution.
+3. Run the tests below. Use the manual workflows for platform checks. Public pull requests to `main` run lightweight Linux checks and dependency review. Releases still require rebuilding each distribution.
 
 ### Local checks
 

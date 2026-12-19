@@ -46,7 +46,7 @@ See the [owner review policy and GitHub rules](repository.md) for the controls t
 
 ## Release automation
 
-[Desktop downloads](../.github/workflows/desktop.yml) is manual. A push, tag or pull request alone starts no checks. The default **windows** option runs a single installer verification without uploading binaries. Choose **all** only when you need every installer. Build artifacts expire after one day. Apple simulator screenshots are opt-in. The Debian job builds on Bookworm, tests a real installation and removes it. No user PDFs or production keys are needed for testing.
+[Desktop downloads](../.github/workflows/desktop.yml) is manual. Pull requests run a separate read-only workflow without packaging or signing. The default **windows** option runs a single installer verification without uploading binaries. Choose **all** only when you need every installer. Build artifacts expire after one day. Apple simulator screenshots are opt-in. The Debian job builds on Bookworm, tests a real installation and removes it. No user PDFs or production keys are needed for testing.
 
 ### Keeping Actions within the free allowance
 
