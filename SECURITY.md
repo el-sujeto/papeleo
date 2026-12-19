@@ -4,7 +4,7 @@ Security fixes target the current code on `main`. Older test builds and previous
 
 ## Report privately
 
-Use **Security → Report a vulnerability** on [GitHub](https://github.com/santiagoflores97/papeleo/security/advisories/new) when available. If the private form is unavailable, open an issue titled **Request a private security contact** with no details. Wait for a private channel before sharing anything sensitive.
+Use **Security → Report a vulnerability** on [GitHub](https://github.com/el-sujeto/papeleo/security/advisories/new) when available. If the private form is unavailable, open an issue titled **Request a private security contact** with no details. Wait for a private channel before sharing anything sensitive.
 
 Include the version or commit, operating system, affected tool, expected behavior and impact. Describe how to reproduce the problem using generated data. Never send real documents, passwords, keys, raw logs or private paths. Keep exploit details out of public issues and pull requests.
 

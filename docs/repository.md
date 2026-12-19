@@ -1,6 +1,6 @@
 # Maintaining Papeleo on GitHub
 
-Santiago Flores (@santiagoflores97) makes the final merge decision. Contributors can fork the public repository and send pull requests. Give write access only to people the owner has approved. Keep Issues open for bugs and feature requests, Discussions off, and sensitive reports in the [private reporting process](../SECURITY.md).
+Santiago Flores (@el-sujeto) makes the final merge decision. Contributors can fork the public repository and send pull requests. Give write access only to people the owner has approved. Keep Issues open for bugs and feature requests, Discussions off, and sensitive reports in the [private reporting process](../SECURITY.md).
 
 ## Before launch
 
@@ -20,13 +20,13 @@ The JSON files are templates. Committing them does not activate GitHub protectio
 In **Settings → Rules → Rulesets → New ruleset → Import a ruleset**, import each file and check that enforcement is **Active**. Alternatively, with owner access, run each creation command once from a trusted checkout after checking for existing rules.
 
 ```sh
-gh api repos/santiagoflores97/papeleo/rulesets --method POST --input .github/rulesets/main.json
-gh api repos/santiagoflores97/papeleo/rulesets --method POST --input .github/rulesets/owner.json
-gh api repos/santiagoflores97/papeleo/rules/branches/main
+gh api repos/el-sujeto/papeleo/rulesets --method POST --input .github/rulesets/main.json
+gh api repos/el-sujeto/papeleo/rulesets --method POST --input .github/rulesets/owner.json
+gh api repos/el-sujeto/papeleo/rules/branches/main
 ```
 
 - [Main](../.github/rulesets/main.json) applies to everyone, including the owner. It blocks deletion and force pushes, requires a pull request, resolved threads and a successful check on an up-to-date head. No actor can bypass these requirements.
-- [Owner](../.github/rulesets/owner.json) restricts updates to the owner's numeric GitHub ID **64593705** through pull requests only. Check that GitHub shows **santiagoflores97** as the sole bypass actor. It requests a fresh [code owner](../.github/CODEOWNERS) review on changes. The owner can bypass this second rule when merging, including for self-authored PRs that GitHub cannot let the author approve. Other collaborators cannot merge even after approval.
+- [Owner](../.github/rulesets/owner.json) restricts updates to the owner's numeric GitHub ID **64593705** through pull requests only. Check that GitHub shows **el-sujeto** as the sole bypass actor. It requests a fresh [code owner](../.github/CODEOWNERS) review on changes. The owner can bypass this second rule when merging, including for self-authored PRs that GitHub cannot let the author approve. Other collaborators cannot merge even after approval.
 
 Verify both rulesets in GitHub after saving. Check that an ordinary writer cannot merge a test PR, and that a missing status blocks even the owner. Do not test by force-pushing or deleting the branch. Recheck the actor if ownership ever changes.
 
@@ -39,7 +39,7 @@ From a separate trusted terminal, substitute the PR number and the full commit I
 ```sh
 pr=123
 tested=REPLACE_WITH_FULL_TESTED_COMMIT_ID
-repo=repos/santiagoflores97/papeleo
+repo=repos/el-sujeto/papeleo
 head=$(gh api "$repo/pulls/$pr" --jq 'select(.state=="open" and .base.ref=="main") | .head.sha') &&
   test -n "$head" && test "$tested" = "$head" &&
   gh api "$repo/statuses/$tested" --method POST -f state=success \

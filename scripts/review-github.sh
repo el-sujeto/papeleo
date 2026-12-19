@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only inventory for the owner. Never request secret values or print variable values.
 set -eu
-repo=repos/santiagoflores97/papeleo
+repo=repos/el-sujeto/papeleo
 failed=0
 inspect() {
     printf '\n%s\n' "$1"
