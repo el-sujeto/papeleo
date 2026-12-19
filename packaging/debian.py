@@ -28,6 +28,9 @@ def build():
         icons = root / 'usr/share/icons/hicolor/scalable/apps'
         icons.mkdir(parents=True)
         shutil.copyfile('docs/logo.svg', icons / 'papeleo.svg')
+        docs = root / 'usr/share/doc/papeleo'
+        docs.mkdir(parents=True)
+        shutil.copyfile(base / '_internal/static/licenses.txt', docs / 'copyright')
         size = subprocess.check_output(['du', '-sk', root], text=True).split()[0]
         (root / 'DEBIAN').mkdir()
         (root / 'DEBIAN/control').write_text(f"""Package: papeleo

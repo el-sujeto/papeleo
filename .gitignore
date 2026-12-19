@@ -13,3 +13,35 @@ apps/ios/Screenshots/
 apps/web/node_modules/
 
 *.egg-info/
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+*.gpg
+*.asc
+*.keystore
+*.keychain-db
+*.mobileprovision
+*.provisionprofile
+*.xcuserstate
+xcuserdata/
+.DS_Store
+
+# Local inputs, logs and packaged output. Generate test documents in memory.
+*.pdf
+*.docx
+*.log
+*.whl
+*.zip
+*.deb
+*.dmg
+*.exe
+*.ipa
+*.xcarchive/
+*.app/

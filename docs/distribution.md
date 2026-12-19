@@ -34,6 +34,14 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 
 Check the actual download has a matching entry and the signature belongs to the expected key. On Windows check **Properties → Digital Signatures** on Setup. On macOS keep Gatekeeper enabled and use `spctl --assess --type execute --verbose /Applications/Papeleo.app`.
 
+## Public repository checklist
+
+- Review tracked files and all branches and tags for personal data, credentials, sample documents and third-party material. Also review GitHub releases, drafts, Actions logs and artifacts. A source scan cannot clear those separate downloads. Keep legacy binary releases private until distribution rights and source obligations have been checked.
+- For a source-only launch, use `git archive --format=zip --prefix=papeleo/ -o papeleo-source.zip HEAD` from the reviewed commit. Inspect the archive and run the [local checks](architecture.md#local-checks) from a fresh extraction. Import only the extracted files into an empty repository. Preserve executable permissions on the shell scripts. Check the canonical URL in the README, metadata and update links before launch.
+- Keep privileged runners and signing secrets in a separate private repository. Disconnect any existing privileged runners before a visibility change. A contributor can propose changes to workflow files, including their guards. Never run untrusted code on a signing machine.
+- Set read-only default workflow permissions. Require approval for external workflows, protect the default branch and release tags, and review changes to dependencies and workflows. Enable secret scanning, push protection and private vulnerability reporting where available. Confirm that the [reporting instructions](../SECURITY.md) work from a contributor account.
+- Test the public clone and source ZIP. Publish binaries only after checking signatures, offline notices, matching source availability and the full target-specific tests.
+
 ## Release automation
 
 [Desktop downloads](../.github/workflows/desktop.yml) is manual. A push, tag or pull request alone starts no checks. The default **windows** option runs a single installer verification without uploading binaries. Choose **all** only when you need every installer. Build artifacts expire after one day. Apple simulator screenshots are opt-in. The Debian job builds on Bookworm, tests a real installation and removes it. No user PDFs or production keys are needed for testing.
@@ -44,7 +52,9 @@ Use the [local test commands](architecture.md#local-checks) first. On a private 
 
 ### Signing a release
 
-For the first signed release, review the source, dependencies, licenses and release notes. Configure the following once.
+Signing is restricted to a private, non-fork repository. Public copies can run the manual unsigned checks. For a public project, use a separate private release repository containing the reviewed source. The draft is created there. A maintainer must separately verify and publish approved files alongside the matching public source.
+
+Review the source, dependencies, licenses and release notes. Configure the following once.
 
 1. Restrict creation and updates of `v*` tags to release maintainers. Protect the GitHub environment `papeleo-signing` with tag restrictions and approvals. Use dedicated, disposable runners restricted to reviewed release workflows. Never allow PR code on signing machines. Keep keys in their native stores and out of the checkout.
 2. Provide the labels and environment variables below. Use isolated Windows profiles since the installer test installs and removes Papeleo. Configure signing agents for authorized noninteractive use.

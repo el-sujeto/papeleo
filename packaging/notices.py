@@ -38,7 +38,8 @@ def packages():
 
 def write_notices(output):
     graph = packages()
-    lines = ['Papeleo • Third-party software notices',
+    lines = ['Papeleo', Path('LICENSE').read_text(encoding='utf8'),
+             'Third-party software notices',
              'The following terms apply to the individual components.\n'
              'The PyInstaller bootloader is used under its distribution exception.\n'
              'PDFium is distributed with its dependency notices. The pypdfium2 wrapper is used under Apache 2.0.\n'

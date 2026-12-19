@@ -1,6 +1,8 @@
-# Papeleo third-party notices
+# Papeleo licensing
 
-Papeleo 0.4 uses separate libraries for the desktop, browser and native Apple builds. No new license is granted here for Santiago Flores’s own code. The upstream terms apply to their respective components.
+Papeleo’s original code and documentation are covered by the [MIT license](../LICENSE). Keep its copyright and permission notice when sharing copies or substantial portions, including modified builds. The Python wheel includes the license in its distribution metadata. Debian also installs the combined notices at `/usr/share/doc/papeleo/copyright`.
+
+Third-party libraries, fonts and runtimes retain their own terms. The tables and notes below describe the current source tree. Consult the notices shipped with each build for its exact components.
 
 ## Desktop, CLI, batch and MCP
 
@@ -21,7 +23,7 @@ The earlier PyMuPDF and pdf2docx engines are excluded from 0.4. This change does
 
 ## Browser and Apple
 
-The browser footer links to a local `licenses.txt` containing the installed license texts for pdf-lib, its embedded dependencies, fflate, PDF.js and the Foxit and Liberation fonts. The native app uses the shared JavaScript planner and Apple system frameworks. It does not embed the desktop or web PDF engines.
+The browser footer links to a local `licenses.txt` containing the installed license texts for pdf-lib, its embedded dependencies, fflate, PDF.js and the Foxit and Liberation fonts. The native app bundles the MIT license and uses the shared JavaScript planner and Apple system frameworks. It does not embed the desktop or web PDF engines.
 
 ## Before distributing
 

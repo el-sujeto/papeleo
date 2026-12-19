@@ -2,13 +2,47 @@
 <h1 align="center">Papeleo</h1>
 <p align="center"><strong>19 PDF tools on your own computer</strong><br>
 Merge scans, fill forms and convert documents without sending them to a conversion service.</p>
-<p align="center"><a href="https://github.com/santiagoflores97/papeleo/releases"><strong>Release history</strong></a> · <a href="#first-launch">First launch</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/automation.md">CLI, batch and MCP</a> · <a href="docs/guide.md">Detailed guide</a></p>
+<p align="center"><a href="#quick-start"><strong>Quick start</strong></a> · <a href="#what-you-can-do">Tools</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/automation.md">CLI, batch and MCP</a> · <a href="docs/guide.md">Guide</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="LICENSE">MIT</a></p>
 
 ![Papeleo desktop toolbox with search, filters and PDF tools](docs/toolbox.png)
 
-## Choose your download
+## Quick start
 
-**Papeleo 0.4.0 is in testing.** Earlier releases carry the former name and use different PDF engines. [GitHub Releases](https://github.com/santiagoflores97/papeleo/releases) lists published versions and their available downloads. No developer-signed release is available yet. Repository collaborators can test unsigned builds under **[Desktop downloads](https://github.com/santiagoflores97/papeleo/actions/workflows/desktop.yml) → successful all-target run → Artifacts**. Sign in, download the matching artifact and extract it first.
+**Papeleo 0.4.0 is in testing.** Run it from source on Windows, macOS or Debian with Python 3.12. The desktop interface opens in your browser and processes files on your computer. There is no signed installer for this version yet.
+
+Download the [source ZIP](https://github.com/santiagoflores97/papeleo/archive/refs/heads/main.zip) and extract it, or clone `https://github.com/santiagoflores97/papeleo.git`. Open a terminal in the folder containing `app.py`.
+
+**macOS or Linux**
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765), choose **Organize PDF** and try reordering a sample document. Keep the terminal open while working. Press **Ctrl+C** to stop. Next time, run just the last command. [Two optional programs](#two-optional-extras) add OCR and Word import.
+
+| Interface | What you get |
+| --- | --- |
+| [Desktop](docs/guide.md) | All 19 tools, including Word conversion and password protection |
+| [CLI, batch and MCP](docs/automation.md) | 19 commands and 15 operations available to a folder-restricted MCP client |
+| [Standalone browser](docs/architecture.md#what-stays-in-each-adapter) | Client-side processing with PDF.js and pdf-lib, including text-only Word export |
+| [iPhone and iPad](apps/ios/README.md) | 11 native workflows for iOS 17 and later, currently in development |
+
+## Desktop test builds
+
+<details>
+<summary><strong>Installer names and first launch</strong></summary>
+
+When available, test packages are under [Desktop downloads](https://github.com/santiagoflores97/papeleo/actions/workflows/desktop.yml) → successful all-target run → **Artifacts**. They expire after one day. Sign in, download the matching artifact and extract it first. Older releases use different engines and installation steps.
 
 | Computer | File in the v0.4.0 test build | Install |
 | --- | --- | --- |
@@ -23,17 +57,7 @@ Merge scans, fill forms and convert documents without sending them to a conversi
 
 **Portable ZIPs** · For Windows and Mac, extract the full archive for your platform and open Papeleo inside. Keep the folder together.
 
-**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
-
-<details>
-<summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
-
-<img src="docs/ios/Watermark.png" width="27%" alt="Watermark editor in the iPhone 17 Pro simulator">
-<img src="docs/ios/iPad-Watermark.png" width="62%" alt="The iPad simulator showing a live Draft stamp, page selector and thumbnail list">
-
-</details>
-
-## First launch
+### First launch
 
 1. **Open Papeleo.** Your default browser opens a local address beginning with `127.0.0.1`. The app runs on your computer, even when Wi-Fi is off.
 2. **Choose a tool.** Try **Organize PDF** with a copy of a document. Drag the thumbnails into order or type a range like `3,1-2`.
@@ -44,6 +68,18 @@ To check for a new build, use **Check for updates** at the bottom of the toolbox
 
 > **Security notice**
 > These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. See [signing and license status](docs/distribution.md) before distributing builds.
+
+</details>
+
+**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/santiagoflores97/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+
+<details>
+<summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
+
+<img src="docs/ios/Watermark.png" width="27%" alt="Watermark editor in the iPhone 17 Pro simulator">
+<img src="docs/ios/iPad-Watermark.png" width="62%" alt="The iPad simulator showing a live Draft stamp, page selector and thumbnail list">
+
+</details>
 
 ## What you can do
 
@@ -96,17 +132,13 @@ Papeleo serves its interface on loopback only. No account, telemetry or cloud co
 
 Allow up to 200 MiB per request, including form data. Large scans can use considerable memory. Editing can invalidate digital signatures. Clearing metadata does not redact sensitive content.
 
-## Licenses and builds
+## Development and licensing
 
-The desktop and web footers link to offline third-party notices. See [component licenses](docs/licenses.md) and [manual workflows and cost controls](docs/distribution.md#keeping-actions-within-the-free-allowance). If you used the previous command-line tools, update your launcher and MCP path using the [automation guide](docs/automation.md). The batch format is unchanged.
+The desktop, browser and native Apple apps share a [workflow planner](docs/architecture.md). Read the [contribution guide](CONTRIBUTING.md) for local tests, platform-specific instructions and how to propose a change. [Build a desktop package](docs/guide.md#desktop-builds) or review [distribution and signing](docs/distribution.md).
 
-## Development
+Papeleo’s code and documentation are available under the [MIT license](LICENSE). Keep the copyright and permission notice with copies or substantial portions. Libraries, fonts and other third-party components retain their [own licenses](docs/licenses.md).
 
-Windows, macOS, Debian, iOS, iPadOS and the [browser app](apps/web/) share a local workflow for page selection, rotation and exports. Each build bundles the core and its own PDF libraries. [See the architecture, platform differences and tests](docs/architecture.md).
-
-[Run from source or build the app](docs/guide.md) · [Release history](https://github.com/santiagoflores97/papeleo/releases) · [Report a problem](https://github.com/santiagoflores97/papeleo/issues)
-
-If reporting a problem, include your OS, Papeleo version and the tool you used. Leave private documents out of the report.
+[Report a bug](https://github.com/santiagoflores97/papeleo/issues/new/choose) using synthetic data. For sensitive reports, follow the [security policy](SECURITY.md). Keep private documents out of issues and pull requests.
 
 ---
 

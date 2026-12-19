@@ -1,10 +1,12 @@
 """Integration tests against an installed wheel, with no GUI or network."""
+from importlib.metadata import distributions
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import unittest
 from zipfile import ZipFile
@@ -13,6 +15,16 @@ from pypdf import PdfReader
 from reportlab.pdfgen.canvas import Canvas
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
+
+class WheelTests(unittest.TestCase):
+    def test_license(self):
+        # Ignore the source tree egg-info left by pip wheel.
+        package, = distributions(name="papeleo", path=[sysconfig.get_path("purelib")])
+        self.assertEqual(package.metadata["License-Expression"], "MIT")
+        self.assertEqual(package.metadata["License-File"], "LICENSE")
+        notice = package.read_text("licenses/LICENSE")
+        self.assertEqual(notice, Path("LICENSE").read_text(encoding="utf-8"))
 
 
 class Workspace:

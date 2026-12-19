@@ -18,6 +18,8 @@ targets:
       - Paperwork
       - path: ../../core/PaperworkCore.js
         buildPhase: resources
+      - path: ../../LICENSE
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.santiagoflores97.paperwork.ios

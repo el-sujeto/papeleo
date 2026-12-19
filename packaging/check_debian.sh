@@ -9,6 +9,7 @@ apt-get install -y --no-install-recommends ./dist/Papeleo-Debian-amd64.deb deskt
 desktop-file-validate /usr/share/applications/papeleo.desktop
 test "$(dpkg-query -W -f='${Version}' papeleo)" = "$(dpkg-deb -f dist/Papeleo-Debian-amd64.deb Version)"
 test "$(dpkg-query -W -f='${Maintainer}' papeleo)" = "$(dpkg-deb -f dist/Papeleo-Debian-amd64.deb Maintainer)"
+cmp /usr/share/doc/papeleo/copyright /opt/papeleo/_internal/static/licenses.txt
 useradd -m tester
 runuser -u tester -- papeleo-cli list
 runuser -u tester -- env PAPERWORK_CORE_ONLY=1 python packaging/check.py /usr/bin/papeleo-desktop

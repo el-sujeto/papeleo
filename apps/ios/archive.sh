@@ -21,6 +21,7 @@ app=build/Paperwork.xcarchive/Products/Applications/Paperwork.app
 test -x "$app/Paperwork"
 test -s "$app/Assets.car"
 cmp ../../core/PaperworkCore.js "$app/PaperworkCore.js"
+cmp ../../LICENSE "$app/LICENSE"
 plutil -lint "$app/Info.plist"
 if [[ "${1:-preflight}" == signed ]]; then
   verify_team() {

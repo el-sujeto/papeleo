@@ -36,6 +36,7 @@ try:
     assert check('/core.js', 200) == Path('core/PaperworkCore.js').read_bytes()
     check('/static/style.css', 200)
     licenses = check('/licenses', 200)
+    assert Path('LICENSE').read_text(encoding='utf8') in licenses.decode('utf8').replace('\r\n', '\n')
     for notice in [b'pypdfium2', b'pdfium.txt', b'pdfplumber', b'ReportLab', b'QuickJS']:
         assert notice.lower() in licenses.lower(), notice
     check('/quit', 403, 'POST', False)

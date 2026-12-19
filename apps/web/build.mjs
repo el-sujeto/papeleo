@@ -36,4 +36,5 @@ const notices = licenses.map(([name, path]) => {
   const { version } = JSON.parse(readFileSync(root + 'package.json', 'utf8'))
   return [name + ' ' + version + ' / ' + path, readFileSync(root + path, 'utf8')].join('\n\n')
 })
-writeFileSync('dist/licenses.txt', ['Open-source notices', ...notices].join('\n\n' + '='.repeat(60) + '\n\n'))
+const license = readFileSync('../../LICENSE', 'utf8')
+writeFileSync('dist/licenses.txt', ['Papeleo', license, 'Third-party notices', ...notices].join('\n\n' + '='.repeat(60) + '\n\n'))
