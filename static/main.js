@@ -257,7 +257,7 @@ async function desktopSession(){
  const timer=setInterval(()=>ping().catch(()=>clearInterval(timer)),60000)
  const quit=document.createElement('button')
  quit.textContent='Quit'
- quit.setAttribute('aria-label','Quit Paperwork')
+ quit.setAttribute('aria-label','Quit Papeleo')
  quit.onclick=async()=>{
   try{
    if(!(await fetch('/quit',{method:'POST',headers})).ok)throw Error()
@@ -265,7 +265,7 @@ async function desktopSession(){
    document.body.replaceChildren()
    const message=document.createElement('p')
    message.className='wrap'
-   message.textContent='Paperwork has stopped. You can close this tab.'
+   message.textContent='Papeleo has stopped. You can close this tab.'
    document.body.append(message)
   }catch{quit.textContent='Offline'}
  }
@@ -279,5 +279,10 @@ const updates=document.createElement('a')
 updates.href='https://github.com/santiagoflores97/tools/releases/latest'
 updates.target='_blank'
 updates.rel='noopener noreferrer'
-updates.textContent='v0.3.0 · Check for updates ↗'
-credit.append(document.createElement('br'),updates)
+updates.textContent='v0.4.0 · Check for updates ↗'
+const notices = document.createElement('a')
+notices.href = '/licenses'
+notices.textContent = 'Open-source licenses'
+notices.target = '_blank'
+notices.rel = 'noopener'
+credit.append(document.createElement('br'), updates, notices)

@@ -1,2 +1,2 @@
 self-hosted-runner:
-  labels: [paperwork-release-linux, paperwork-Windows-x64, paperwork-macOS-Apple-Silicon, paperwork-macOS-Intel]
+  labels: [papeleo-release-linux, papeleo-Windows-x64, papeleo-macOS-Apple-Silicon, papeleo-macOS-Intel]

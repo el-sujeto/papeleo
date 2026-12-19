@@ -13,24 +13,24 @@ def build():
     project = tomllib.loads(Path('pyproject.toml').read_text())['project']
     author = project['authors'][0]
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp) / 'paperwork-local'
-        base = root / 'opt/paperwork-local'
-        shutil.copytree('dist/Paperwork', base, symlinks=True)
+        root = Path(tmp) / 'papeleo'
+        base = root / 'opt/papeleo'
+        shutil.copytree('dist/Papeleo', base, symlinks=True)
         commands = root / 'usr/bin'
         commands.mkdir(parents=True)
-        for command, binary in [('paperwork-cli', 'paperwork-cli'), ('paperwork-desktop', 'Paperwork')]:
+        for command, binary in [('papeleo-cli', 'papeleo-cli'), ('papeleo-desktop', 'Papeleo')]:
             if not (base / binary).is_file():
                 raise SystemExit(f'Missing executable {binary}')
-            (commands / command).symlink_to('/opt/paperwork-local/' + binary)
+            (commands / command).symlink_to('/opt/papeleo/' + binary)
         applications = root / 'usr/share/applications'
         applications.mkdir(parents=True)
-        shutil.copy('packaging/paperwork-local.desktop', applications)
+        shutil.copy('packaging/papeleo.desktop', applications)
         icons = root / 'usr/share/icons/hicolor/scalable/apps'
         icons.mkdir(parents=True)
-        shutil.copyfile('docs/logo.svg', icons / 'paperwork-local.svg')
+        shutil.copyfile('docs/logo.svg', icons / 'papeleo.svg')
         size = subprocess.check_output(['du', '-sk', root], text=True).split()[0]
         (root / 'DEBIAN').mkdir()
-        (root / 'DEBIAN/control').write_text(f"""Package: paperwork-local
+        (root / 'DEBIAN/control').write_text(f"""Package: papeleo
 Version: {project['version']}
 Architecture: amd64
 Maintainer: {author['name']} <{author['email']}>
@@ -51,7 +51,7 @@ Description: Local PDF tools for desktop and automation
             executable = path.is_dir() or path.stat().st_mode & stat.S_IXUSR
             path.chmod(0o755 if executable else 0o644)
         subprocess.run(['dpkg-deb', '--root-owner-group', '-Zxz', '-z3', '--build',
-                        root, 'dist/Paperwork-Debian-amd64.deb'], check=True)
+                        root, 'dist/Papeleo-Debian-amd64.deb'], check=True)
 
 
 if __name__ == '__main__':

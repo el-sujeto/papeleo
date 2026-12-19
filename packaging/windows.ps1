@@ -10,16 +10,16 @@ function Assert-Publisher($path) {
     }
 }
 $publisher = python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['authors'][0]['name'])"
-foreach ($exe in @('Paperwork.exe', 'paperwork-cli.exe')) {
-    if ((Get-Item "dist\Paperwork\$exe").VersionInfo.CompanyName -ne $publisher) {
+foreach ($exe in @('Papeleo.exe', 'papeleo-cli.exe')) {
+    if ((Get-Item "dist\Papeleo\$exe").VersionInfo.CompanyName -ne $publisher) {
         throw "Missing developer name on $exe"
     }
 }
 if ($Signed) {
     if ($thumbprint -notmatch '^[a-fA-F0-9]{40}$') { throw 'Set PAPERWORK_WINDOWS_THUMBPRINT to your certificate thumbprint' }
     $stamp = 'http://timestamp.digicert.com'
-    foreach ($binary in @('Paperwork.exe', 'paperwork-cli.exe')) {
-        $path = "dist\Paperwork\$binary"
+    foreach ($binary in @('Papeleo.exe', 'papeleo-cli.exe')) {
+        $path = "dist\Papeleo\$binary"
         signtool.exe sign /sha1 $thumbprint /fd SHA256 /tr $stamp /td SHA256 $path
         if ($LASTEXITCODE) { throw "Signing failed on $path" }
         Assert-Publisher $path
@@ -28,22 +28,22 @@ if ($Signed) {
     $flags += '/DVerifiedPublisher'
     $flags += "/Spublisher=signtool.exe sign /sha1 $thumbprint /fd SHA256 /tr $stamp /td SHA256 `$f"
 }
-python -m zipfile -c Paperwork-Windows-x64.zip dist/Paperwork
+python -m zipfile -c Papeleo-Windows-x64.zip dist/Papeleo
 if ($LASTEXITCODE) { throw 'ZIP failed' }
 & $compiler @flags packaging\installer.iss
 if ($LASTEXITCODE) { throw 'Inno Setup failed' }
-$setup = '.\Paperwork-Windows-x64-Setup.exe'
+$setup = '.\Papeleo-Windows-x64-Setup.exe'
 if ($Signed) { Assert-Publisher $setup }
 $process = Start-Process $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
 if ($process.ExitCode) { throw 'Installation failed' }
-$install = "$env:LOCALAPPDATA\Programs\Paperwork"
-if (!(Test-Path "$install\Paperwork.exe")) { throw 'Missing application' }
+$install = "$env:LOCALAPPDATA\Programs\Papeleo"
+if (!(Test-Path "$install\Papeleo.exe")) { throw 'Missing application' }
 if ($Signed) {
-    foreach ($binary in @('Paperwork.exe', 'paperwork-cli.exe', 'unins000.exe')) {
+    foreach ($binary in @('Papeleo.exe', 'papeleo-cli.exe', 'unins000.exe')) {
         Assert-Publisher "$install\$binary"
     }
 }
-python packaging/check_console.py "$install\paperwork-cli.exe"
+python packaging/check_console.py "$install\papeleo-cli.exe"
 if ($LASTEXITCODE) { throw 'Installed console tests failed' }
 $remove = Start-Process "$install\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
 if ($remove.ExitCode) { throw 'Uninstall failed' }

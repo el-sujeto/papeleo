@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Paperwork PDF
+Name=Papeleo
 Comment=Organize, edit and convert PDF documents locally
-Exec=paperwork-desktop
-Icon=paperwork-local
+Exec=papeleo-desktop
+Icon=papeleo
 Terminal=false
 Categories=Office;
 Keywords=PDF;Merge;Split;Watermark;

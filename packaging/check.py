@@ -17,8 +17,8 @@ def check(path, expected, method='GET', local=True):
     return data
 
 
-exe = {'win32':'Paperwork/Paperwork.exe',
-       'darwin':'Paperwork.app/Contents/MacOS/Paperwork'}.get(sys.platform,'Paperwork/Paperwork')
+exe = {'win32':'Papeleo/Papeleo.exe',
+       'darwin':'Papeleo.app/Contents/MacOS/Papeleo'}.get(sys.platform,'Papeleo/Papeleo')
 launcher = sys.argv[1] if len(sys.argv) > 1 else str(Path('dist', exe).resolve())
 process = subprocess.Popen([launcher, '--test-server'])
 try:
@@ -31,10 +31,13 @@ try:
             time.sleep(.5)
     else:
         raise TimeoutError('Desktop app did not start')
-    assert b'Paperwork' in check('/', 200)
+    assert b'Papeleo' in check('/', 200)
     assert b'Organize PDF' in check('/static/main.js', 200)
     assert check('/core.js', 200) == Path('core/PaperworkCore.js').read_bytes()
     check('/static/style.css', 200)
+    licenses = check('/licenses', 200)
+    for notice in [b'pypdfium2', b'pdfium.txt', b'pdfplumber', b'ReportLab', b'QuickJS']:
+        assert notice.lower() in licenses.lower(), notice
     check('/quit', 403, 'POST', False)
     check('/run/order', 403, 'POST', False)
     subprocess.run([sys.executable, 'smoke.py'], check=True,

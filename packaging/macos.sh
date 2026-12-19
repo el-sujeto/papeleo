@@ -6,9 +6,9 @@ case "$(uname -m)" in
   arm64) target=macOS-Apple-Silicon ;;
   *) exit 2 ;;
 esac
-app=dist/Paperwork.app
-zip="Paperwork-$target.zip"
-image="Paperwork-$target.dmg"
+app=dist/Papeleo.app
+zip="Papeleo-$target.zip"
+image="Papeleo-$target.dmg"
 verify_publisher() {
   local detail
   codesign --verify --deep --strict "$1"
@@ -26,7 +26,7 @@ case "${1:-test}" in
     : "${APPLE_TEAM_ID:?}" "${PAPERWORK_MAC_IDENTITY:?}" "${PAPERWORK_NOTARY_PROFILE:?}"
     [[ "$PAPERWORK_MAC_IDENTITY" == "Developer ID Application: "* ]]
     verify_publisher "$app"
-    verify_publisher "$app/Contents/MacOS/paperwork-cli"
+    verify_publisher "$app/Contents/MacOS/papeleo-cli"
     ditto -c -k --keepParent "$app" build/notary.zip
     notarize build/notary.zip "$app"
     spctl --assess --type execute --verbose "$app"
@@ -34,12 +34,12 @@ case "${1:-test}" in
   test) codesign --verify --deep --strict "$app" ;;
   *) exit 2 ;;
 esac
-python packaging/check_console.py "$app/Contents/MacOS/paperwork-cli"
+python packaging/check_console.py "$app/Contents/MacOS/papeleo-cli"
 ditto -c -k --keepParent "$app" "$zip"
 mkdir build/disk
-ditto "$app" build/disk/Paperwork.app
+ditto "$app" build/disk/Papeleo.app
 ln -s /Applications build/disk/Applications
-hdiutil create -volname Paperwork -srcfolder build/disk -format UDZO "$image"
+hdiutil create -volname Papeleo -srcfolder build/disk -format UDZO "$image"
 if [[ "${1:-test}" = signed ]]; then
   codesign --timestamp --sign "$PAPERWORK_MAC_IDENTITY" "$image"
   verify_publisher "$image"
@@ -48,7 +48,7 @@ fi
 hdiutil verify "$image"
 hdiutil attach -nobrowse -readonly -mountpoint "$PWD/build/mounted" "$image"
 test -L build/mounted/Applications
-codesign --verify --deep --strict build/mounted/Paperwork.app
+codesign --verify --deep --strict build/mounted/Papeleo.app
 for delay in 1 2 4 8; do
   if hdiutil detach "$PWD/build/mounted"; then exit 0; fi
   sleep "$delay"

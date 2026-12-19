@@ -1,6 +1,7 @@
 from contextlib import closing
 import io, zipfile
-import pymupdf as pdf
+from pypdf import PdfReader
+from reportlab.pdfgen.canvas import Canvas
 from app import app
 
 import os
@@ -23,16 +24,16 @@ class DesktopClient:
 
 
 client = DesktopClient() if os.environ.get('PAPERWORK_TEST_BINARY') else app.test_client()
-doc=pdf.open()
+buf=io.BytesIO()
+canvas=Canvas(buf)
 for n in range(2):
-    page=doc.new_page()
-    page.insert_text((100,100),'Hello world '+str(n),fontsize=23)
-w=pdf.Widget()
-w.field_type=7
-w.field_name='Name'
-w.rect=pdf.Rect(100,150,300,190)
-page.add_widget(w)
-raw=doc.tobytes()
+    canvas.setFont("Helvetica",23)
+    canvas.drawString(100,700,"Hello world "+str(n))
+    if n==1:
+        canvas.acroForm.textfield(name="Name",x=100,y=580,width=200,height=40)
+    canvas.showPage()
+canvas.save()
+raw=buf.getvalue()
 
 def run(op,value='',data=raw,**opts):
     r=client.post('/run/'+op,headers={'X-Local':'1'},data=dict(file=[(io.BytesIO(data),'a.pdf') for _ in range(2 if op=='merge' else 1)],value=value,**opts))
@@ -44,11 +45,11 @@ import json
 assert len(json.loads(run('preview'))['previews'])==2
 field=json.loads(run('inspect'))['fields'][0]
 def read(data):
-    return pdf.open(stream=data,filetype='pdf')
+    return PdfReader(io.BytesIO(data)).pages
 filled=read(run('forms',fields=json.dumps({field['id']:'Santiago'})))
-assert filled[1].first_widget.field_value=='Santiago'
+assert filled[1]['/Annots'][0].get_object()['/V']=='Santiago'
 assert len(read(run('merge')))==4
-assert 'world 1' in read(run('order','2,1'))[0].get_text()
+assert 'world 1' in read(run('order','2,1'))[0].extract_text()
 assert read(run('rotate','90'))[0].rotation==90
 assert len(read(run('unlock','abc',run('protect','abc'))))==2
 for op in ['clean','flatten','watermark','number','compress']:
@@ -68,9 +69,9 @@ for mode in ['Editable','Appearance']:
     if os.environ.get('PAPERWORK_CORE_ONLY'):
         continue
     output=read(run('office',data=docx))
-    print(mode,len(output),output[0].get_text())
+    print(mode,len(output),output[0].extract_text())
     assert len(output)==2
     if mode=='Editable':
-        assert 'Hello' in output[0].get_text()
+        assert 'Hello' in output[0].extract_text()
 if not os.environ.get('PAPERWORK_CORE_ONLY'):
-    assert 'Hello' in read(run('ocr'))[0].get_text()
+    assert 'Hello' in read(run('ocr'))[0].extract_text()

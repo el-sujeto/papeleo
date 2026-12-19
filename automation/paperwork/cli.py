@@ -9,7 +9,7 @@ from .jobs import Job, OPTIONS, TOOLS, execute, failure, read_files, run_batch, 
 
 
 def parser():
-    cli = argparse.ArgumentParser(prog="paperwork", description="Local PDF automation", epilog="Made by el sujeto")
+    cli = argparse.ArgumentParser(prog="papeleo", description="Local PDF automation", epilog="Made by el sujeto")
     commands = cli.add_subparsers(dest="tool", required=True)
     commands.add_parser("list", help="List supported commands")
     commands.add_parser("inspect", help="Read page count and form fields").add_argument("input")

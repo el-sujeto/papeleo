@@ -1,1 +1,1 @@
-"""Automation entry points for Paperwork."""
+"""Automation entry points for Papeleo."""

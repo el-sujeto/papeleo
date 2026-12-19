@@ -14,7 +14,7 @@ from backend.helpers import external_env
 
 
 def main():
-    # GUI builds have no console. Libraries such as pdf2docx use stderr.
+    # GUI builds have no console. Native libraries may use stderr.
     if sys.stdout is None:
         sys.stdout = open(os.devnull, 'w')
     if sys.stderr is None:

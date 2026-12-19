@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "paperwork-local"
-version = "0.3.0"
+name = "papeleo"
+version = "0.4.0"
 authors = [{name = "Santiago Flores (el sujeto)", email = "64593705+santiagoflores97@users.noreply.github.com"}]
 description = "Local PDF commands, batch jobs and optional stdio MCP server"
 requires-python = ">=3.12"
@@ -14,15 +14,15 @@ dynamic = ["dependencies"]
 mcp = ["mcp>=1.30,<2"]
 
 [project.scripts]
-paperwork = "paperwork.cli:main"
+papeleo = "papeleo.cli:main"
 
 # Install the existing engine and planner under a private namespace in the wheel.
 [tool.setuptools]
-packages = ["paperwork", "paperwork.backend", "paperwork.core"]
-package-dir = { "paperwork" = "automation/paperwork", "paperwork.backend" = "backend", "paperwork.core" = "core" }
+packages = ["papeleo", "papeleo.backend", "papeleo.core"]
+package-dir = { "papeleo" = "automation/paperwork", "papeleo.backend" = "backend", "papeleo.core" = "core" }
 
 [tool.setuptools.package-data]
-"paperwork.core" = ["PaperworkCore.js"]
+"papeleo.core" = ["PaperworkCore.js"]
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements-engine.txt", "automation/requirements.txt"]}

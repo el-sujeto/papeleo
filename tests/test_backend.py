@@ -4,9 +4,10 @@ from pathlib import Path
 import unittest
 from zipfile import ZipFile
 
-import pymupdf as pdf
+from pypdf import PdfReader, PdfWriter
+from reportlab.pdfgen.canvas import Canvas
 
-from backend import mupdf
+from backend import pdf, render
 from backend.engine import execute
 from backend.workflow import plan
 
@@ -31,28 +32,31 @@ class ContractTests(unittest.TestCase):
 
 class BackendTests(unittest.TestCase):
     def setUp(self):
-        doc = pdf.open()
+        buf = io.BytesIO()
+        c = Canvas(buf, pagesize=(200, 300))
         for i in range(2):
-            page = doc.new_page(width=200, height=300)
-            page.insert_text((40, 50), f'Fixture {i}')
-            page.set_rotation(i * 270)
-        self.source = doc.tobytes()
+            c.drawString(40, 250, f'Fixture {i}')
+            c.showPage()
+        c.save()
+        doc = PdfWriter(clone_from=PdfReader(buf))
+        doc.pages[1].rotation = 270
+        self.source = pdf.serialize(doc)
 
     def test_no_http_or_filesystem_needed(self):
         result = execute('order', [self.source], value='2,1-2')
-        doc = pdf.open(stream=result.data, filetype=result.extension)
+        doc = pdf.open_pdf(result.data).pages
         self.assertEqual([p.rotation for p in doc], [270, 0, 270])
-        self.assertEqual([p.get_text().strip() for p in doc], ['Fixture 1', 'Fixture 0', 'Fixture 1'])
+        self.assertEqual([p.extract_text().strip() for p in doc], ['Fixture 1', 'Fixture 0', 'Fixture 1'])
 
     def test_interleaved_sources_with_independent_copies(self):
-        docs = [mupdf.open_pdf(self.source) for _ in range(2)]
+        docs = [pdf.open_pdf(self.source) for _ in range(2)]
         selection = [{"source": 1, "index": 1}, {"source": 0, "index": 0},
                      {"source": 1, "index": 1, "turns": 2}]
         job = plan({"tool": "merge", "sources": [{"count": 2, "rotations": [0, 270]}] * 2,
                     "selection": selection})
-        result = mupdf.compose(docs, job["pages"])
+        result = pdf.compose(docs, job["pages"]).pages
         self.assertEqual([p.rotation for p in result], [270, 0, 90])
-        self.assertEqual([p.get_text().strip() for p in result], ["Fixture 1", "Fixture 0", "Fixture 1"])
+        self.assertEqual([p.extract_text().strip() for p in result], ["Fixture 1", "Fixture 0", "Fixture 1"])
 
     def test_render_container(self):
         images = execute('png', [self.source], value='150')
@@ -75,22 +79,25 @@ class BackendTests(unittest.TestCase):
         settings = dict(angle=-28, size=34, opacity=73, color="#ab3600", position="bottom")
         args = dict(value="Paid", watermark=settings)
         stamped = execute("watermark", [self.source], **args)
-        doc = pdf.open(stream=stamped.data, filetype="pdf")
+        doc = pdf.open_pdf(stamped.data).pages
         for i, page in enumerate(doc):
             preview = execute("watermark", [self.source], preview_page=i, **args)
             self.assertEqual(preview["count"], 2)
-            self.assertIn("Paid", page.get_text())
-            scale = 900 / max(page.rect.width, page.rect.height)
-            self.assertEqual(base64.b64decode(preview["preview"]),
-                             page.get_pixmap(matrix=pdf.Matrix(scale, scale)).tobytes())
+            self.assertIn("Paid", page.extract_text())
+            with render.document(stamped.data) as exported:
+                expected = render.encode(render.bitmap(exported, i, longest=900))
+                self.assertEqual(base64.b64decode(preview["preview"]), expected)
         with self.assertRaises(ValueError):
             execute("watermark", [self.source], value="test", watermark={"opacity": 101})
 
     def test_preview_large_document_in_small_windows(self):
-        doc = pdf.open()
+        buf = io.BytesIO()
+        c = Canvas(buf, pagesize=(200, 300))
         for i in range(125):
-            doc.new_page(width=200, height=300).insert_text((10, 30), str(i))
-        source = doc.tobytes()
+            c.drawString(10, 270, str(i))
+            c.showPage()
+        c.save()
+        source = buf.getvalue()
         cover = execute("preview", [source], preview_page=0)
         self.assertEqual(cover["count"], 125)
         self.assertEqual(len(cover["previews"]), 1)

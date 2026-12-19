@@ -106,7 +106,7 @@ struct Toolbox: View {
                     HStack {
                         Image(systemName: "square.3.layers.3d")
                             .font(.largeTitle.bold()).foregroundStyle(.orange)
-                        Text("Paperwork").font(.largeTitle.bold())
+                        Text("Papeleo").font(.largeTitle.bold())
                     }.accessibilityAddTraits(.isHeader)
                     Button { privacy = true } label: {
                         Label("Processed on this device", systemImage: "lock.shield")

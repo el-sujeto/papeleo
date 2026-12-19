@@ -1,4 +1,4 @@
-# Paperwork for iPhone and iPad
+# Papeleo for iPhone and iPad
 
 Native SwiftUI app for iOS and iPadOS 17 or later. Uses PDFKit, PhotosPicker, Image I/O and Vision. The app contains no web view, analytics, account requirement or network client.
 
@@ -7,7 +7,6 @@ Native SwiftUI app for iOS and iPadOS 17 or later. Uses PDFKit, PhotosPicker, Im
 ## On the iPhone simulator
 
 <p>
-  <img src="../../docs/ios/Toolbox.png" width="31%" alt="Paperwork toolbox on iPhone">
   <img src="../../docs/ios/Organizer.png" width="31%" alt="Three-page sample in the page organizer">
   <img src="../../docs/ios/Preview.png" width="31%" alt="Rotated first page in the native PDF viewer">
 </p>
@@ -35,7 +34,7 @@ Use the [desktop version](../../README.md) for Word conversion, passwords, form 
 
 ## Develop without a Mac
 
-The [iOS workflow](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml) runs on a GitHub-hosted Mac. Push changes under `apps/ios/` or `core/` to an `ios/` branch, open a pull request, or select **Run workflow**. The build generates the Xcode project, compiles for a generic physical device without signing, boots an installed iPhone or iPad simulator and runs unit and UI tests. Manual runs let you choose the device family. Open **Artifacts → Paperwork-iOS-tests** on the run page for screenshots and the Xcode result bundle. Artifacts expire after seven days. The bundle contains test results, not an installable app.
+The [iOS workflow](https://github.com/santiagoflores97/tools/actions/workflows/ios.yml) runs on a GitHub-hosted Mac. Select **Run workflow** and choose one simulator family. Pushes and pull requests do not start a hosted Mac. The build generates the Xcode project, compiles for a generic physical device without signing, boots an installed iPhone or iPad simulator and runs unit and UI tests. Enable the optional screenshot upload to keep the results for one day. Open **Artifacts → Papeleo-iOS-tests** on the run page for screenshots and the Xcode result bundle. The bundle contains test results, not an installable app.
 
 Use a checkout of the full repository. XcodeGen includes the [shared planner](../../docs/architecture.md) as an app resource and its examples in the test bundle. Apple’s JavaScriptCore executes the bundled planner locally. No Node installation is required to build the app.
 

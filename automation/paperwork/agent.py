@@ -12,7 +12,7 @@ from .jobs import AgentJob, failure, run_batch, run_job
 
 
 def serve(root: Path):
-    server = FastMCP("Paperwork", log_level="WARNING", instructions=(
+    server = FastMCP("Papeleo", log_level="WARNING", instructions=(
         "Use only filenames supplied by the user in the shared folder. "
         "Create new files. Omit the output extension to infer PDF, DOCX, TXT, image or ZIP. "
         "Results contain status and filenames only."
@@ -21,7 +21,7 @@ def serve(root: Path):
                             idempotentHint=False, openWorldHint=False)
 
     # The SDK captures its protocol pipe before calling tools. Execute jobs
-    # serially on one thread because PyMuPDF and stdout are process-wide.
+    # serially on one thread because PDFium and stdout are process-wide.
     @server.tool(annotations=hints, structured_output=True)
     async def pdf_run(job: AgentJob) -> dict[str, Any]:
         """Run one local PDF operation. Use plain filenames, with no directory components."""

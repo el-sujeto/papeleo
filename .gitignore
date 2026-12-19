@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 Paperwork.spec
+Papeleo.spec
 apps/ios/*.xcodeproj/
 apps/ios/DerivedData/
 apps/ios/*.xcresult/

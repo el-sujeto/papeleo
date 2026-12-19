@@ -1,1 +1,1 @@
-"""Desktop adapters for the portable Paperwork workflow."""
+"""Desktop adapters for the portable Papeleo workflow."""

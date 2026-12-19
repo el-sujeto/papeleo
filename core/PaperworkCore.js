@@ -131,7 +131,7 @@ var PaperworkCore = (() => {
       version: 1, action: rule.action, format, pages,
       dpi: resolution, quality: rule.action === "compress" ? 0.75 : 0.95,
       archive: !!rule.perPage && (pages.length > 1 || tool === "split"),
-      filename: (tool === "compress" ? "Compressed" : "Paperwork") + "." + format,
+      filename: (tool === "compress" ? "Compressed" : "Papeleo") + "." + format,
     };
   }
 

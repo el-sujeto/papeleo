@@ -43,8 +43,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(inputs.target == 'windows' && '[{"os":"windows-latest","target":"Windows-x64"}]' || '[{"os":"windows-latest","target":"Windows-x64"},{"os":"macos-15","target":"macOS-Apple-Silicon"},{"os":"macos-15-intel","target":"macOS-Intel"}]') }}
     # Only protected release tags opt in to isolated signing machines.
-    runs-on: ${{ needs.mode.outputs.signed == 'true' && format('paperwork-{0}', matrix.target) || matrix.os }}
-    environment: ${{ needs.mode.outputs.signed == 'true' && 'paperwork-signing' || 'build-tests' }}
+    runs-on: ${{ needs.mode.outputs.signed == 'true' && format('papeleo-{0}', matrix.target) || matrix.os }}
+    environment: ${{ needs.mode.outputs.signed == 'true' && 'papeleo-signing' || 'build-tests' }}
     env:
       SIGN_RELEASE: ${{ needs.mode.outputs.signed }}
       PAPERWORK_MAC_IDENTITY: ${{ needs.mode.outputs.signed == 'true' && vars.PAPERWORK_MAC_IDENTITY || '' }}
@@ -79,11 +79,11 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: inputs.target == 'all'
         with:
-          name: Paperwork-${{ matrix.target }}
+          name: Papeleo-${{ matrix.target }}
           path: |
-            Paperwork-${{ matrix.target }}.zip
-            Paperwork-${{ matrix.target }}*.exe
-            Paperwork-${{ matrix.target }}.dmg
+            Papeleo-${{ matrix.target }}.zip
+            Papeleo-${{ matrix.target }}*.exe
+            Papeleo-${{ matrix.target }}.dmg
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
@@ -109,8 +109,8 @@ jobs:
         run: sh packaging/check_debian.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: Paperwork-Debian-amd64
-          path: dist/Paperwork-Debian-amd64.deb
+          name: Papeleo-Debian-amd64
+          path: dist/Papeleo-Debian-amd64.deb
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
@@ -118,8 +118,8 @@ jobs:
     name: Verify archives and prepare GitHub release
     needs: [mode, regression, package, debian]
     if: needs.mode.outputs.signed == 'true'
-    environment: paperwork-signing
-    runs-on: paperwork-release-linux
+    environment: papeleo-signing
+    runs-on: papeleo-release-linux
     permissions:
       contents: write
     steps:
@@ -128,7 +128,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v7
         with:
-          pattern: Paperwork-*
+          pattern: Papeleo-*
           merge-multiple: true
           path: downloads
       - name: Validate release files
@@ -137,28 +137,28 @@ jobs:
           set -eu
           test "$(ls -1 *.zip | wc -l)" -eq 3
           for target in Windows-x64 macOS-Apple-Silicon macOS-Intel; do
-            file="Paperwork-$target.zip"
+            file="Papeleo-$target.zip"
             unzip -tq "$file"
             unzip -Z1 "$file" > entries.txt
             if [ "$target" = Windows-x64 ]; then
-              grep -Fx 'Paperwork/Paperwork.exe' entries.txt
+              grep -Fx 'Papeleo/Papeleo.exe' entries.txt
             else
-              grep -Fx 'Paperwork.app/Contents/MacOS/Paperwork' entries.txt
+              grep -Fx 'Papeleo.app/Contents/MacOS/Papeleo' entries.txt
             fi
           done
-          test -s Paperwork-Windows-x64-Setup.exe
-          test -s Paperwork-macOS-Apple-Silicon.dmg
-          test -s Paperwork-macOS-Intel.dmg
-          package=Paperwork-Debian-amd64.deb
+          test -s Papeleo-Windows-x64-Setup.exe
+          test -s Papeleo-macOS-Apple-Silicon.dmg
+          test -s Papeleo-macOS-Intel.dmg
+          package=Papeleo-Debian-amd64.deb
           test "v$(dpkg-deb -f "$package" Version)" = "$GITHUB_REF_NAME"
           test "$(dpkg-deb -f "$package" Architecture)" = amd64
-          sha256sum Paperwork-*.zip Paperwork-*.exe Paperwork-*.dmg "$package" > SHA256SUMS.txt
+          sha256sum Papeleo-*.zip Papeleo-*.exe Papeleo-*.dmg "$package" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
       - name: Sign the Debian download and checksums with the developer key
         env:
           PAPERWORK_GPG_FINGERPRINT: ${{ vars.PAPERWORK_GPG_FINGERPRINT }}
         run: |
-          bash packaging/sign-linux.sh downloads/Paperwork-Debian-amd64.deb
+          bash packaging/sign-linux.sh downloads/Papeleo-Debian-amd64.deb
           bash packaging/sign-linux.sh downloads/SHA256SUMS.txt
       - name: Create draft with checksums
         env:
@@ -166,7 +166,7 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           gh release create "$VERSION" --verify-tag --draft \
-            --title "Paperwork $VERSION · Windows, macOS and Debian" \
+            --title "Papeleo $VERSION · Windows, macOS and Debian" \
             --notes-file docs/release-notes.md \
-            downloads/Paperwork-*.zip downloads/Paperwork-*.exe downloads/Paperwork-*.dmg \
-            downloads/Paperwork-*.deb downloads/SHA256SUMS.txt downloads/*.asc
+            downloads/Papeleo-*.zip downloads/Papeleo-*.exe downloads/Papeleo-*.dmg \
+            downloads/Papeleo-*.deb downloads/SHA256SUMS.txt downloads/*.asc

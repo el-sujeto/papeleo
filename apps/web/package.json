@@ -1,5 +1,5 @@
 {
-  "name": "paperwork-web",
+  "name": "papeleo-web",
   "private": true,
   "scripts": {
     "build": "node build.mjs",

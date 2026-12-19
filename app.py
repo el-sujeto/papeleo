@@ -1,5 +1,6 @@
 """Loopback HTTP transport. All document processing lives in backend."""
 import io
+from pathlib import Path
 import json
 
 from flask import Flask, request, send_file, abort
@@ -24,6 +25,14 @@ def secure(response):
 @app.get('/')
 def home():
     return app.send_static_file('index.html')
+
+
+@app.get('/licenses')
+def notices():
+    bundled = Path(app.static_folder) / 'licenses.txt'
+    if bundled.is_file():
+        return app.send_static_file('licenses.txt')
+    return send_file(Path(__file__).parent / 'docs' / 'licenses.md', mimetype='text/plain')
 
 
 @app.get('/core.js')

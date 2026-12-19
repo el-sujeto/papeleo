@@ -36,7 +36,7 @@ struct Export: Identifiable {
 }
 
 enum DocumentEngine {
-    static let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Paperwork-Exports", isDirectory: true)
+    static let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Papeleo-Exports", isDirectory: true)
 
     static func pages(_ source: Source) throws -> [PageItem] {
         let pdf = try load(source)

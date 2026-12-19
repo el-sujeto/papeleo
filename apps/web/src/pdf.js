@@ -11,7 +11,7 @@ function resultFile(data, ext) {
     txt: 'text/plain',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   }
-  return new File([data], 'Paperwork.' + ext, { type: types[ext] })
+  return new File([data], 'Papeleo.' + ext, { type: types[ext] })
 }
 // Keep the sample generator and the browser UI separate from the editing engine.
 async function produce(op, files, order, value, apply, progress, watermark) {

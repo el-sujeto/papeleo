@@ -182,7 +182,7 @@ struct Editor: View {
         .sheet(item: $output, onDismiss: { shared?.discard(); shared = nil }) { result in
             ShareSheet(files: result.files)
         }
-        .alert("Paperwork", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+        .alert("Papeleo", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK") { failure = nil }
         } message: { Text(failure ?? "") }
     }

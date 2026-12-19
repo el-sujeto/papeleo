@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-import pymupdf as pdf
+from pypdf import PdfWriter, PdfReader
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -14,23 +14,21 @@ from mcp.client.stdio import stdio_client
 async def check(exe, folder):
     result = subprocess.check_output([exe, "list"], cwd=folder, timeout=60)
     assert "watermark" in json.loads(result)["tools"]
-    with pdf.open() as doc:
-        doc.new_page()
-        doc.save(folder / "input.pdf")
+    doc = PdfWriter()
+    doc.add_blank_page(220, 300)
+    doc.write(folder / "input.pdf")
     jobs = [{"tool": "rotate", "inputs": ["input.pdf"], "output": "first.pdf"},
             {"tool": "rotate", "inputs": ["first.pdf"], "output": "second.pdf"}]
     (folder / "jobs.json").write_text(json.dumps(jobs))
     subprocess.run([exe, "batch", "jobs.json"], cwd=folder, check=True, timeout=60)
-    with pdf.open(folder / "second.pdf") as doc:
-        assert doc[0].rotation == 180
+    assert PdfReader(folder / "second.pdf").pages[0].rotation == 180
     params = StdioServerParameters(command=str(exe), args=["mcp", "--root", str(folder)])
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         await client.initialize()
         result = await client.call_tool("pdf_run", {"job": {
             "tool": "rotate", "inputs": ["input.pdf"], "output": "output.pdf"}})
         assert not result.isError, result
-        with pdf.open(folder / "output.pdf") as doc:
-            assert doc[0].rotation == 90
+        assert PdfReader(folder / "output.pdf").pages[0].rotation == 90
 
 
 if __name__ == "__main__":

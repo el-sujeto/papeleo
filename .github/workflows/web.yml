@@ -24,7 +24,7 @@ jobs:
       - run: node ../../tests/core.test.cjs && npm test
       - uses: actions/upload-artifact@v6
         with:
-          name: Paperwork-web
+          name: Papeleo-web
           path: apps/web/dist/
           retention-days: 1
           if-no-files-found: error

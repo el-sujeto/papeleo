@@ -9,7 +9,8 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-import pymupdf as pdf
+from pypdf import PdfReader
+from reportlab.pdfgen.canvas import Canvas
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -21,20 +22,19 @@ class Workspace:
         self.root = Path(tmp.name)
         self.folder = self.root / "job inputs"
         self.folder.mkdir()
-        with pdf.open() as doc:
-            for title in ("private coast", "private forest"):
-                page = doc.new_page(width=220, height=300)
-                page.insert_text((20, 50), title)
-            doc.save(self.folder / "source.pdf")
+        canvas = Canvas(str(self.folder / "source.pdf"), pagesize=(220, 300))
+        for title in ("private coast", "private forest"):
+            canvas.drawString(20, 250, title)
+            canvas.showPage()
+        canvas.save()
 
     def rotations(self, name):
-        with pdf.open(self.folder / name) as doc:
-            return [p.rotation for p in doc]
+        return [p.rotation for p in PdfReader(self.folder / name).pages]
 
 
 class ConsoleTests(Workspace, unittest.TestCase):
     def command(self, *args, code=0):
-        result = subprocess.run([shutil.which("paperwork"), *args], cwd=self.folder,
+        result = subprocess.run([shutil.which("papeleo"), *args], cwd=self.folder,
                                 capture_output=True, timeout=60,
                                 env={**os.environ, "PAPERWORK_PASSWORD": "sample-secret"})
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
@@ -46,9 +46,9 @@ class ConsoleTests(Workspace, unittest.TestCase):
         self.assertEqual(self.command("inspect", "source.pdf")["count"], 2)
         self.command("order", "source.pdf", "--pages", "2,1,2", "-o", "ordered")
         self.command("merge", "ordered.pdf", "source.pdf", "-o", "merged.pdf")
-        with pdf.open(self.folder / "merged.pdf") as doc:
-            self.assertEqual(len(doc), 5)
-            self.assertIn("forest", doc[0].get_text())
+        pages = PdfReader(self.folder / "merged.pdf").pages
+        self.assertEqual(len(pages), 5)
+        self.assertIn("forest", pages[0].extract_text())
         self.command("png", "source.pdf", "--dpi", "96", "-o", "images")
         with ZipFile(self.folder / "images.zip") as archive:
             self.assertEqual(archive.namelist(), ["page-0001.png", "page-0002.png"])
@@ -75,8 +75,7 @@ class ConsoleTests(Workspace, unittest.TestCase):
 
     def test_credentials_and_validation(self):
         self.command("protect", "source.pdf", "-o", "secret.pdf")
-        with pdf.open(self.folder / "secret.pdf") as doc:
-            self.assertTrue(doc.needs_pass)
+        self.assertTrue(PdfReader(self.folder / "secret.pdf").is_encrypted)
         self.command("unlock", "secret.pdf", "-o", "restored.pdf")
         self.assertEqual(self.rotations("restored.pdf"), [0, 0])
         for args in [("png", "--dpi", "0"), ("order", "--pages", "3"), ("merge",)]:
@@ -87,7 +86,7 @@ class ConsoleTests(Workspace, unittest.TestCase):
 class AgentTests(Workspace, unittest.IsolatedAsyncioTestCase):
     async def test_real_stdio_session(self):
         params = StdioServerParameters(command=sys.executable, args=[
-            "-m", "paperwork", "mcp", "--root", str(self.folder)])
+            "-m", "papeleo", "mcp", "--root", str(self.folder)])
         async with stdio_client(params) as streams, ClientSession(*streams) as client:
             await client.initialize()
             tools = await client.list_tools()
@@ -103,8 +102,7 @@ class AgentTests(Workspace, unittest.IsolatedAsyncioTestCase):
                          opacity=55, size=22, angle=15, position="top", output="marked")
             marked = await client.call_tool("pdf_run", {"job": stamp})
             self.assertFalse(marked.isError, marked)
-            with pdf.open(self.folder / "marked.pdf") as doc:
-                self.assertIn("Reviewed", doc[1].get_text())
+            self.assertIn("Reviewed", PdfReader(self.folder / "marked.pdf").pages[1].extract_text())
             repeat = await client.call_tool("pdf_run", {"job": job})
             self.assertTrue(repeat.isError)
             batch = await client.call_tool("pdf_batch", {"jobs": [

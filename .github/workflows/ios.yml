@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always() && inputs.screenshots
         with:
-          name: Paperwork-iOS-tests
+          name: Papeleo-iOS-tests
           path: |
             apps/ios/Screenshots/
             apps/ios/Tests-*.xcresult
