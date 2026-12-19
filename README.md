@@ -140,6 +140,12 @@ Papeleo’s code and documentation are available under the [MIT license](LICENSE
 
 [Report a bug](https://github.com/santiagoflores97/papeleo/issues/new/choose) using synthetic data. For sensitive reports, follow the [security policy](SECURITY.md). Keep private documents out of issues and pull requests.
 
----
+## Contributing
 
-Made by **Santiago Flores (el sujeto)**
+I built Papeleo for myself. If it helps you too, even better.
+
+Fork it, break it, fix it, reinvent it. Contributions are always welcome! I’ll keep the final say on the official app to keep it simple, private and lightweight.
+
+**Your fork, your rules. My paperwork, my responsibility.**
+
+— el sujeto
