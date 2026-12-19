@@ -73,6 +73,8 @@ jobs:
           PAPERWORK_CORE_ONLY: '1'
         run: python packaging/check.py
       - name: Package Windows and test install and uninstall
+        env:
+          PAPERWORK_CORE_ONLY: "1"
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
