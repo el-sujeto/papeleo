@@ -243,5 +243,12 @@ jobs:
           sha256sum Papeleo-* > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           sed "s|(Papeleo-|(https://github.com/$GH_REPO/releases/download/$tag/Papeleo-|g" ../source/docs/preview.md > ../notes.md
-          gh release create "$tag" --draft --prerelease --target "$SHA" \
-            --title "Papeleo $version · Unsigned preview" --notes-file ../notes.md Papeleo-* SHA256SUMS.txt
+          # Bind the release to the exact tested source, even if the workflow has changed.
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$SHA"
+          if gh release view "$tag" --json isDraft,isPrerelease,assets > ../draft.json 2>/dev/null; then
+            jq -e '.isDraft and .isPrerelease and (.assets | length == 0)' ../draft.json
+            gh release upload "$tag" Papeleo-* SHA256SUMS.txt
+          else
+            gh release create "$tag" --verify-tag --draft --prerelease --target "$SHA" \
+              --title "Papeleo $version · Unsigned preview" --notes-file ../notes.md Papeleo-* SHA256SUMS.txt
+          fi
