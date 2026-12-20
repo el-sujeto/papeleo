@@ -276,7 +276,7 @@ desktopSession()
 
 const credit=addCredit()
 const updates=document.createElement('a')
-updates.href='https://github.com/el-sujeto/papeleo/releases/latest'
+updates.href='https://github.com/el-sujeto/papeleo/releases'
 updates.target='_blank'
 updates.rel='noopener noreferrer'
 updates.textContent='v0.4.0 · Check for updates ↗'

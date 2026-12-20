@@ -48,6 +48,15 @@ See the [owner review policy and GitHub rules](repository.md) for the controls t
 
 [Desktop downloads](../.github/workflows/desktop.yml) is manual. Pull requests run a separate read-only workflow without packaging or signing. The default **windows** option runs a single installer verification without uploading binaries. Choose **all** only when you need every installer. Build artifacts expire after one day. Apple simulator screenshots are opt-in. The Debian job builds on Bookworm, tests a real installation and removes it. No user PDFs or production keys are needed for testing.
 
+### Publish an unsigned preview
+
+1. Run **all** with signing off. Wait for every installer and the regression suite to pass. Check the source commit and run ID in GitHub Actions.
+2. As owner, create a lightweight tag on that exact commit with `git push origin COMMIT_SHA:refs/tags/vVERSION-preview.RUN_ID`. Substitute the full tested SHA, package version and run ID. This is separate because a workflow token may lack permission to create a tag on a different commit.
+3. Before the artifacts expire, dispatch **Desktop downloads** on the reviewed branch with **preview** and the successful run ID. Leave signing off. The job checks the owner, run, tag and packages, then drafts the four standalone installers with SHA-256 checksums.
+If GitHub denies automated draft creation, create an empty prerelease draft for the same tag using [these notes](preview.md), replacing relative filenames with release download URLs. Dispatch **preview** again to attach the files.
+
+4. Verify the source commit, all four filenames, checksums, license notices and unsigned warning before publishing as a prerelease. Update the README links to the published tag. Keep the signed release process separate.
+
 ### Keeping Actions within the free allowance
 
 Use the [local test commands](architecture.md#local-checks) first. On a private repository, [standard hosted runners and artifact storage](https://docs.github.com/en/billing/concepts/product-billing/github-actions) use the owner's allowance. GitHub enforces billing limits. Keep the Actions budget at $0 with **Stop usage when budget limit is reached** enabled. A notification alone cannot cap charges. Check remaining usage before starting a run. If GitHub blocks a job, wait for the allowance to renew or run the checks on your own hardware. A workflow timeout limits duration, never the bill.

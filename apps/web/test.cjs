@@ -117,3 +117,14 @@ test('offline license notices cover the renderer, fonts and embedded dependencie
   }
   assert.ok(fs.readFileSync('dist/main.js', 'utf8').includes("'licenses.txt'"))
 })
+
+test('home screen icons and launch URL work under a subdirectory', () => {
+  const manifest = JSON.parse(fs.readFileSync('dist/manifest.webmanifest'))
+  assert.equal(manifest.start_url, './')
+  assert.equal(manifest.scope, './')
+  assert.equal(manifest.display, 'standalone')
+  for (const icon of manifest.icons) {
+    const png = fs.readFileSync('dist/' + icon.src)
+    assert.equal(icon.sizes, png.readUInt32BE(16) + 'x' + png.readUInt32BE(20))
+  }
+})

@@ -43,7 +43,20 @@ if ($Signed) {
         Assert-Publisher "$install\$binary"
     }
 }
+$links = @(
+    (Join-Path ([Environment]::GetFolderPath('Programs')) 'Papeleo.lnk'),
+    (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Papeleo.lnk')
+)
+$shell = New-Object -ComObject WScript.Shell
+foreach ($link in $links) {
+    if (!(Test-Path $link) -or $shell.CreateShortcut($link).TargetPath -ne "$install\Papeleo.exe") {
+        throw "Invalid shortcut $link"
+    }
+}
+python packaging/check.py "$install\Papeleo.exe"
+if ($LASTEXITCODE) { throw 'Installed desktop tests failed' }
 python packaging/check_console.py "$install\papeleo-cli.exe"
 if ($LASTEXITCODE) { throw 'Installed console tests failed' }
 $remove = Start-Process "$install\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
 if ($remove.ExitCode) { throw 'Uninstall failed' }
+foreach ($link in $links) { if (Test-Path $link) { throw "Shortcut left behind at $link" } }

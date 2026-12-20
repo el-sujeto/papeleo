@@ -15,6 +15,11 @@ ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 WizardStyle=modern
+DisableWelcomePage=yes
+DisableReadyPage=no
+DisableFinishedPage=yes
+UninstallDisplayName=Papeleo
+AppUpdatesURL=https://github.com/el-sujeto/papeleo/releases
 SetupIconFile=..\build\papeleo.ico
 UninstallDisplayIcon={app}\Papeleo.exe
 OutputDir=..
@@ -29,5 +34,7 @@ Source: "..\dist\Papeleo\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 [Icons]
 Name: "{autoprograms}\Papeleo"; Filename: "{app}\Papeleo.exe"
 
+Name: "{autodesktop}\Papeleo"; Filename: "{app}\Papeleo.exe"
+
 [Run]
-Filename: "{app}\Papeleo.exe"; Description: "Open Papeleo"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Papeleo.exe"; Flags: nowait skipifsilent

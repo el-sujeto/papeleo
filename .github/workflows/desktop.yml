@@ -3,10 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Windows verification only, or all four installers
+        description: Verify Windows, build all installers, or draft an unsigned preview from a successful all run
         type: choice
-        options: [windows, all]
+        options: [windows, all, preview]
         default: windows
+      build_run:
+        description: Successful Desktop downloads run ID (preview only)
+        type: string
       signed:
         description: Prepare a signed draft from a protected version tag (all targets only)
         type: boolean
@@ -73,6 +76,8 @@ jobs:
           PAPERWORK_CORE_ONLY: '1'
         run: python packaging/check.py
       - name: Package Windows and test install and uninstall
+        env:
+          PAPERWORK_CORE_ONLY: "1"
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -179,3 +184,71 @@ jobs:
             --notes-file docs/release-notes.md \
             downloads/Papeleo-*.zip downloads/Papeleo-*.exe downloads/Papeleo-*.dmg \
             downloads/Papeleo-*.deb downloads/SHA256SUMS.txt downloads/*.asc
+  preview:
+    if: >-
+      inputs.target == 'preview' && !inputs.signed &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.build_run }}
+    steps:
+      - name: Require a successful owner-dispatched desktop build
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > run.json
+          jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" '
+            .path == ".github/workflows/desktop.yml" and .event == "workflow_dispatch"
+            and .actor.login == $owner and .triggering_actor.login == $owner
+            and .conclusion == "success" and .head_repository.full_name == .repository.full_name' run.json
+          echo "sha=$(jq -r .head_sha run.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          path: source
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          pattern: Papeleo-*
+          path: packages
+      - name: Stage four standalone downloads and checksums for owner review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          set -eu
+          mkdir stage
+          for target in Windows-x64-Setup.exe macOS-Intel.dmg macOS-Apple-Silicon.dmg Debian-amd64.deb; do
+            name="Papeleo-$target"
+            dir="${name%.*}"
+            path="packages/${dir%-Setup}/$name"
+            test -s "$path" && test -f "$path" && test ! -L "$path" || exit 1
+            cp "$path" stage/
+          done
+          cd stage
+          version=$(dpkg-deb -f Papeleo-Debian-amd64.deb Version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(dpkg-deb -f Papeleo-Debian-amd64.deb Architecture)" = amd64
+          tag="v$version-preview.$RUN_ID"
+          sha256sum Papeleo-* > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          sed "s|(Papeleo-|(https://github.com/$GH_REPO/releases/download/$tag/Papeleo-|g" ../source/docs/preview.md > ../notes.md
+          # Bind the release to the exact tested source, even if the workflow has changed.
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$SHA"
+          if gh release view "$tag" --json isDraft,isPrerelease,assets > ../draft.json 2>/dev/null; then
+            jq -e '.isDraft and .isPrerelease and (.assets | length == 0)' ../draft.json
+            gh release upload "$tag" Papeleo-* SHA256SUMS.txt
+          else
+            gh release create "$tag" --verify-tag --draft --prerelease --target "$SHA" \
+              --title "Papeleo $version · Unsigned preview" --notes-file ../notes.md Papeleo-* SHA256SUMS.txt
+          fi

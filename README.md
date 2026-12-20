@@ -2,60 +2,33 @@
 <h1 align="center">Papeleo</h1>
 <p align="center"><strong>19 PDF tools on your own computer</strong><br>
 Merge scans, fill forms and convert documents without sending them to a conversion service.</p>
-<p align="center"><a href="#quick-start"><strong>Quick start</strong></a> · <a href="#what-you-can-do">Tools</a> · <a href="apps/ios/README.md">iPhone and iPad</a> · <a href="docs/automation.md">CLI, batch and MCP</a> · <a href="docs/guide.md">Guide</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="LICENSE">MIT</a></p>
+
+## Install Papeleo
+
+Choose your computer and open the download. Papeleo works locally in your browser. No terminal or account needed.
+
+**[Download for Windows](https://github.com/el-sujeto/papeleo/releases/download/v0.4.0-preview.50535593578/Papeleo-Windows-x64-Setup.exe)** · 64-bit<br>
+Select **Install**. Papeleo opens automatically.
+
+**[Download for Mac](https://github.com/el-sujeto/papeleo/releases/download/v0.4.0-preview.50535593578/Papeleo-macOS-Apple-Silicon.dmg)** · Apple silicon (M1 or newer)<br>
+[Have an Intel Mac? Download this version](https://github.com/el-sujeto/papeleo/releases/download/v0.4.0-preview.50535593578/Papeleo-macOS-Intel.dmg). Drag Papeleo into **Applications**.
+
+**[Download for Debian](https://github.com/el-sujeto/papeleo/releases/download/v0.4.0-preview.50535593578/Papeleo-Debian-amd64.deb)** · Debian 12 or 13 on Intel or AMD 64-bit<br>
+Open in Software and select **Install**.
+
+[Unsigned preview · 0.4.0](https://github.com/el-sujeto/papeleo/releases/tag/v0.4.0-preview.50535593578) · Windows and macOS may warn or block installation. Keep security protections enabled.
+
+<details>
+<summary>Which Mac do I have?</summary>
+
+Open the Apple menu → **About This Mac**. Choose the Apple silicon version if you see **Chip** and the Intel version if you see **Processor** with Intel.
+
+</details>
 
 ![Papeleo desktop toolbox with search, filters and PDF tools](docs/toolbox.png)
 
-## Quick start
-
-**Papeleo 0.4.0 is in testing.** Run it from source on Windows, macOS or Debian with Python 3.12. The desktop interface opens in your browser and processes files on your computer. There is no signed installer for this version yet.
-
-Download the [source ZIP](https://github.com/el-sujeto/papeleo/archive/refs/heads/main.zip) and extract it, or clone `https://github.com/el-sujeto/papeleo.git`. Open a terminal in the folder containing `app.py`.
-
-**macOS or Linux**
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python app.py
-```
-
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
-```
-
-Open [127.0.0.1:8765](http://127.0.0.1:8765), choose **Organize PDF** and try reordering a sample document. Keep the terminal open while working. Press **Ctrl+C** to stop. Next time, run just the last command. [Two optional programs](#two-optional-extras) add OCR and Word import.
-
-| Interface | What you get |
-| --- | --- |
-| [Desktop](docs/guide.md) | All 19 tools, including Word conversion and password protection |
-| [CLI, batch and MCP](docs/automation.md) | 19 commands and 15 operations available to a folder-restricted MCP client |
-| [Standalone browser](docs/architecture.md#what-stays-in-each-adapter) | Client-side processing with PDF.js and pdf-lib, including text-only Word export |
-| [iPhone and iPad](apps/ios/README.md) | 11 native workflows for iOS 17 and later, currently in development |
-
-## Desktop test builds
-
 <details>
-<summary><strong>Installer names and first launch</strong></summary>
-
-When available, test packages are under [Desktop downloads](https://github.com/el-sujeto/papeleo/actions/workflows/desktop.yml) → successful all-target run → **Artifacts**. They expire after one day. Sign in, download the matching artifact and extract it first. Older releases use different engines and installation steps.
-
-| Computer | File in the v0.4.0 test build | Install |
-| --- | --- | --- |
-| Windows 64-bit | `Papeleo-Windows-x64-Setup.exe` | Run Setup and open **Papeleo** from Start |
-| Mac with Apple silicon | `Papeleo-macOS-Apple-Silicon.dmg` | Open the image and drag **Papeleo** to **Applications** |
-| Intel Mac | `Papeleo-macOS-Intel.dmg` | Open the image and drag **Papeleo** to **Applications** |
-| Debian 12 or 13, Intel/AMD 64-bit | `Papeleo-Debian-amd64.deb` | Open with your graphical package installer, then launch **Papeleo** |
-
-**Debian** · From a terminal in the download folder, you can also run `sudo apt install ./Papeleo-Debian-amd64.deb`. This installs the app, `papeleo-cli` and `papeleo-desktop`. A desktop browser is needed for the graphical interface. The CLI works without one. For OCR and Word import, run `sudo apt install tesseract-ocr tesseract-ocr-eng libreoffice-writer`. To uninstall, run `sudo apt remove papeleo`.
-
-**Which Mac?** Open the Apple menu → **About This Mac**. Look for an Apple chip or an Intel processor.
-
-**Portable ZIPs** · For Windows and Mac, extract the full archive for your platform and open Papeleo inside. Keep the folder together.
+<summary>Getting started and updating</summary>
 
 ### First launch
 
@@ -68,16 +41,6 @@ To check for a new build, use **Check for updates** at the bottom of the toolbox
 
 > **Security notice**
 > These builds have no verified publisher signature or Apple notarization. Windows or macOS may warn you or block launch. Only open a download you trust from this repository. On Mac, see [Apple’s guidance for opening an unverified app](https://support.apple.com/en-us/102445). Keep system security protections enabled. See [signing and license status](docs/distribution.md) before distributing builds.
-
-</details>
-
-**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/el-sujeto/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
-
-<details>
-<summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
-
-<img src="docs/ios/Watermark.png" width="27%" alt="Watermark editor in the iPhone 17 Pro simulator">
-<img src="docs/ios/iPad-Watermark.png" width="62%" alt="The iPad simulator showing a live Draft stamp, page selector and thumbnail list">
 
 </details>
 
@@ -131,6 +94,56 @@ The other 17 tools work out of the box. Install these only if you need them, the
 Papeleo serves its interface on loopback only. No account, telemetry or cloud conversion service is built in. Local temporary files and browser downloads can remain on disk. Use trusted documents, especially with external converters, and disconnect the network for strict offline work.
 
 Allow up to 200 MiB per request, including form data. Large scans can use considerable memory. Editing can invalidate digital signatures. Clearing metadata does not redact sensitive content.
+
+## More ways to use Papeleo
+
+**iPhone and iPad** · [The native SwiftUI app](apps/ios/README.md) is in development for iOS 17 and later. It has eleven workflows, including live watermark previews. [See the latest simulator checks](https://github.com/el-sujeto/papeleo/actions/workflows/ios.yml). TestFlight distribution is pending Apple signing.
+
+<details>
+<summary><strong>See the native watermark editor on iPhone and iPad</strong></summary>
+
+<img src="docs/ios/Watermark.png" width="27%" alt="Watermark editor in the iPhone 17 Pro simulator">
+<img src="docs/ios/iPad-Watermark.png" width="62%" alt="The iPad simulator showing a live Draft stamp, page selector and thumbnail list">
+
+</details>
+
+<details>
+<summary>Run from source, compare interfaces and install from the terminal</summary>
+
+### Run from source
+
+Use Python 3.12 for the desktop app.
+
+Download the [source ZIP](https://github.com/el-sujeto/papeleo/archive/refs/heads/main.zip) and extract it, or clone `https://github.com/el-sujeto/papeleo.git`. Open a terminal in the folder containing `app.py`.
+
+**macOS or Linux**
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765), choose **Organize PDF** and try reordering a sample document. Keep the terminal open while working. Press **Ctrl+C** to stop. Next time, run just the last command. [Two optional programs](#two-optional-extras) add OCR and Word import.
+
+| Interface | What you get |
+| --- | --- |
+| [Desktop](docs/guide.md) | All 19 tools, including Word conversion and password protection |
+| [CLI, batch and MCP](docs/automation.md) | 19 commands and 15 operations available to a folder-restricted MCP client |
+| [Standalone browser](docs/architecture.md#what-stays-in-each-adapter) | Client-side processing with PDF.js and pdf-lib, including text-only Word export |
+| [iPhone and iPad](apps/ios/README.md) | 11 native workflows for iOS 17 and later, currently in development |
+
+**Debian** · From a terminal in the download folder, you can also run `sudo apt install ./Papeleo-Debian-amd64.deb`. This installs the app, `papeleo-cli` and `papeleo-desktop`. A desktop browser is needed for the graphical interface. The CLI works without one. For OCR and Word import, run `sudo apt install tesseract-ocr tesseract-ocr-eng libreoffice-writer`. To uninstall, run `sudo apt remove papeleo`.
+
+</details>
 
 ## Development and licensing
 
